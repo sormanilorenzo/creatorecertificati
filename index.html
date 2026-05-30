@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Form Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@400;600;700&family=Caveat:wght@400;600;700&family=Indie+Flower&family=Pacifico&family=Sacramento&family=Satisfy&family=Permanent+Marker&family=Rock+Salt&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  background: #141414;
+  color: #d0d0d0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOPBAR */
+#topbar {
+  height: 42px; min-height: 42px;
+  background: #1a1a1a;
+  border-bottom: 1px solid #2a2a2a;
+  display: flex; align-items: center;
+  padding: 0 14px; gap: 8px;
+}
+#topbar .logo {
+  font-size: 12px; font-weight: 600; color: #888;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  margin-right: 10px; padding-right: 10px;
+  border-right: 1px solid #2a2a2a;
+}
+#proj-title {
+  font-size: 13px; font-weight: 500; color: #c0c0c0; flex: 1;
+}
+.tb-btn {
+  height: 28px; padding: 0 12px;
+  border-radius: 4px; border: 1px solid #2e2e2e;
+  background: #1e1e1e; color: #a0a0a0;
+  font-size: 12px; font-family: 'Inter', sans-serif;
+  font-weight: 500; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.tb-btn:hover { border-color: #444; color: #d0d0d0; }
+.tb-btn.primary { background: #2a6496; border-color: #2a6496; color: #fff; }
+.tb-btn.primary:hover { background: #245680; border-color: #245680; }
+.tb-btn.success { background: #1e1e1e; border-color: #3a6b4a; color: #6aaa80; }
+.tb-btn.success:hover { background: #1a2e22; }
+.tb-sep { width: 1px; height: 20px; background: #2a2a2a; margin: 0 2px; }
+
+/* WORKSPACE */
+#workspace { flex: 1; display: flex; overflow: hidden; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 280px; min-width: 280px;
+  background: #1a1a1a;
+  border-right: 1px solid #242424;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+#sidebar-tabs {
+  display: flex;
+  border-bottom: 1px solid #242424;
+  background: #161616;
+}
+.stab {
+  flex: 1; padding: 8px 4px;
+  font-size: 11px; font-weight: 500;
+  text-align: center; cursor: pointer;
+  color: #555; border-bottom: 1px solid transparent;
+  transition: all 0.12s; letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.stab:hover { color: #888; }
+.stab.active { color: #c0c0c0; border-bottom-color: #4a7fa5; }
+
+#sidebar-body { flex: 1; overflow-y: auto; padding: 8px; }
+#sidebar-body::-webkit-scrollbar { width: 3px; }
+#sidebar-body::-webkit-scrollbar-thumb { background: #2e2e2e; }
+
+/* FIELD CARDS */
+.fcard {
+  background: #1e1e1e;
+  border: 1px solid #272727;
+  border-radius: 4px; padding: 8px 10px;
+  margin-bottom: 4px; cursor: pointer;
+  transition: border-color 0.12s;
+}
+.fcard:hover { border-color: #3a3a3a; }
+.fcard.selected { border-color: #4a7fa5; background: #1a2430; }
+.fcard.drag-over-top { border-top: 3px solid #4a7fa5; }
+.fcard.drag-over-bot { border-bottom: 3px solid #4a7fa5; }
+.group-block.drag-over-top { border-top: 3px solid #7fa54a; }
+.group-block.drag-over-bot { border-bottom: 3px solid #7fa54a; }
+.group-drag-handle { cursor: grab; padding: 0 4px; color: #555; font-size: 13px; }
+.group-drag-handle:hover { color: #aaa; }
+.fcard.dragging { opacity: 0.4; }
+.drag-handle { color: #3a3a3a; font-size: 15px; cursor: grab; padding: 0 2px; user-select: none; flex-shrink: 0; line-height: 1; }
+.drag-handle:hover { color: #666; }
+.drag-handle:active { cursor: grabbing; }
+.fcard .fc-label {
+  font-size: 12px; font-weight: 500;
+  color: #b0b0b0; display: flex; align-items: center; gap: 6px;
+}
+.fcard .fc-pos { font-size: 10px; color: #505050; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.fcard .fc-val { font-size: 11px; color: #606060; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .fc-actions { display: flex; gap: 4px; margin-top: 6px; }
+.fcard .fc-actions button {
+  font-size: 11px; padding: 2px 8px;
+  border-radius: 3px; border: 1px solid #2e2e2e;
+  background: transparent; color: #555;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  transition: all 0.12s;
+}
+.fcard .fc-actions button:hover { color: #c06060; border-color: #604040; }
+
+/* TYPE BADGES */
+.type-badge {
+  display: inline-block; font-size: 9px; padding: 1px 5px;
+  border-radius: 2px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.type-text  { background: #1e2a38; color: #5a8ab0; }
+.type-cb    { background: #1e2e22; color: #5a9070; }
+.type-img   { background: #2e2218; color: #907050; }
+.type-ml    { background: #2a1e30; color: #8060a0; }
+
+/* PROPS */
+.prop-section { margin-bottom: 14px; }
+.prop-section h4 {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+  color: #484848; margin-bottom: 6px; font-weight: 600;
+  padding-bottom: 4px; border-bottom: 1px solid #222;
+}
+.prop-row { margin-bottom: 6px; }
+.prop-row label { display: block; font-size: 11px; color: #585858; margin-bottom: 2px; }
+.prop-row input[type=text],
+.prop-row input[type=number],
+.prop-row select,
+.prop-row textarea {
+  width: 100%;
+  background: #141414; border: 1px solid #2a2a2a;
+  border-radius: 3px; color: #c0c0c0;
+  font-size: 12px; padding: 5px 8px;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.12s;
+}
+.prop-row input:focus,
+.prop-row select:focus,
+.prop-row textarea:focus { outline: none; border-color: #4a7fa5; }
+.prop-row textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.prop-row .row2 { display: flex; gap: 6px; }
+.prop-row .row2 > * { flex: 1; }
+.prop-row input[type=color] {
+  width: 100%; height: 28px;
+  border: 1px solid #2a2a2a; border-radius: 3px;
+  background: #141414; cursor: pointer; padding: 2px;
+}
+.prop-empty {
+  padding: 32px 16px; text-align: center;
+  color: #404040; font-size: 12px; line-height: 1.7;
+}
+
+.add-btn {
+  width: 100%; padding: 7px;
+  border-radius: 3px; border: 1px dashed #2a2a2a;
+  background: transparent; color: #505050;
+  font-size: 11px; cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 4px; transition: all 0.12s;
+}
+.add-btn:hover { border-color: #4a7fa5; color: #7aaac8; }
+.group-block { border-radius:4px;margin-bottom:6px;border:1px solid #2a2a2a;overflow:hidden; }
+.group-header { display:flex;align-items:center;gap:6px;padding:6px 8px;cursor:pointer;user-select:none; }
+.group-arrow { font-size:9px;color:#505050;transition:transform 0.15s;flex-shrink:0; }
+.group-arrow.open { transform:rotate(90deg); }
+.group-dot { width:10px;height:10px;border-radius:2px;flex-shrink:0; }
+.group-name-el { flex:1;font-size:12px;font-weight:500;color:#b0b0b0;background:none;border:none;outline:none;font-family:'Inter',sans-serif;cursor:text;padding:0;min-width:0; }
+.group-name-el:focus { color:#e0e0e0; }
+.group-actions { display:flex;gap:2px;flex-shrink:0; }
+.group-actions button { background:none;border:none;color:#484848;cursor:pointer;font-size:12px;padding:2px 4px;border-radius:2px;transition:color 0.12s; }
+.group-actions button:hover { color:#c0c0c0; }
+.group-actions button.del:hover { color:#c06060; }
+
+.cb-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 6px; border-radius: 3px; margin-bottom: 2px;
+}
+/* COMPILER STYLES */
+.comp-section-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: #3a3a3a; font-weight: 600; margin: 12px 0 5px;
+  padding-bottom: 4px; border-bottom: 1px solid #1e1e1e;
+}
+.comp-section-label:first-child { margin-top: 0; }
+.comp-field-row { margin-bottom: 5px; }
+.comp-field-row label { display: block; font-size: 11px; color: #505050; margin-bottom: 2px; }
+.comp-field-row input[type=text] {
+  width: 100%; background: #141414; border: 1px solid #222;
+  border-radius: 3px; color: #c0c0c0; font-size: 12px; padding: 5px 8px;
+  font-family: 'Inter', sans-serif; transition: border-color 0.12s;
+}
+.comp-field-row input[type=text]:focus { outline: none; border-color: #4a7fa5; }
+.comp-field-row input[type=text]::placeholder { color: #2e2e2e; }
+.comp-field-row textarea {
+  width: 100%; background: #141414; border: 1px solid #222;
+  border-radius: 3px; color: #c0c0c0; font-size: 12px; padding: 5px 8px;
+  font-family: 'Inter', sans-serif; resize: vertical; min-height: 56px;
+  line-height: 1.5; transition: border-color 0.12s;
+}
+.comp-field-row textarea:focus { outline: none; border-color: #4a7fa5; }
+.comp-field-row textarea::placeholder { color: #2e2e2e; }
+.comp-cb-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px; border-radius: 3px; margin-bottom: 2px; cursor: pointer;
+}
+.comp-cb-row:hover { background: #1e1e1e; }
+.comp-cb-row input[type=checkbox] { accent-color: #4a7fa5; width: 13px; height: 13px; }
+.comp-cb-row label { font-size: 12px; color: #686868; cursor: pointer; flex: 1; }
+/* invisible overlays for compiler mode */
+.ov-comp { position: absolute; white-space: nowrap; line-height: 1; pointer-events: none; }
+.ov-comp-ml { position: absolute; overflow: hidden; pointer-events: none; background: transparent; }
+.ov-comp-ml .ml-line { display: block; width: 100%; white-space: pre-wrap; word-break: break-word; }
+.ov-comp-cb { position: absolute; font-weight: 700; pointer-events: none; display: none; }
+.cb-row:hover { background: #1e1e1e; }
+.cb-row label { font-size: 11px; flex: 1; cursor: pointer; color: #909090; }
+.cb-row .cb-pos { font-size: 10px; color: #484848; }
+.cb-row input[type=checkbox] { accent-color: #4a7fa5; }
+
+/* TIMBRO */
+.timbro-drop {
+  border: 1px dashed #2e2e2e; border-radius: 4px;
+  padding: 18px; text-align: center; cursor: pointer;
+  transition: border-color 0.15s; margin-bottom: 10px;
+}
+.timbro-drop:hover { border-color: #4a7fa5; }
+.timbro-drop p { font-size: 11px; color: #505050; line-height: 1.6; }
+#timbro-preview { display: none; width: 100%; border-radius: 3px; margin-bottom: 8px; }
+
+/* CANVAS */
+#canvas-wrap {
+  flex: 1; overflow: auto;
+  background: #0e0e0e;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 20px 20px;
+  display: flex; align-items: flex-start;
+  justify-content: center; padding: 32px;
+}
+#canvas-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+#canvas-wrap::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
+
+#doc-container {
+  position: relative; flex-shrink: 0;
+  box-shadow: 0 2px 40px rgba(0,0,0,0.8), 0 0 0 1px #2a2a2a;
+}
+#doc-bg { display: block; width: 100%; height: 100%; position: absolute; top:0; left:0; pointer-events:none; }
+#no-bg {
+  position: absolute; top:0; left:0; width:100%; height:100%;
+  display: flex; align-items: center; justify-content: center;
+  background: #1a1a1a; border: 1px dashed #2e2e2e;
+  color: #404040; font-size: 12px; cursor: pointer;
+  flex-direction: column; gap: 8px;
+}
+#no-bg .icon-big { font-size: 28px; opacity: 0.4; }
+
+/* OVERLAYS */
+.ov-field {
+  position: absolute; cursor: grab; white-space: nowrap; line-height: 1;
+  border: 1px dashed transparent; padding: 1px 2px; border-radius: 2px;
+}
+.ov-field:hover { border-color: rgba(74,127,165,0.4); }
+.ov-field.sel { border-color: #4a7fa5; }
+.ov-field.dragging { cursor: grabbing; z-index: 50; border-color: #6aaa80; }
+
+.ov-multiline {
+  position: absolute; cursor: grab; overflow: hidden;
+  border: 1px dashed transparent; border-radius: 2px; background: transparent;
+}
+.ov-multiline:hover { border-color: rgba(74,127,165,0.4); }
+.ov-multiline.sel { border-color: #4a7fa5; }
+.ov-multiline.dragging { cursor: grabbing; z-index: 50; }
+.ov-multiline .ml-line {
+  display: block; width: 100%; overflow: hidden;
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.ov-cb {
+  position: absolute; cursor: grab; line-height: 1;
+  border: 1px dashed transparent; padding: 1px; font-weight: 700; color: #1a1a1a;
+}
+.ov-cb:hover { border-color: rgba(74,127,165,0.4); }
+.ov-cb.sel { border-color: #4a7fa5; }
+.ov-cb.dragging { cursor: grabbing; z-index: 50; }
+
+.ov-img {
+  position: absolute; cursor: grab;
+  border: 1px dashed transparent;
+}
+.ov-img:hover { border-color: rgba(74,127,165,0.4); }
+.ov-img.sel { border-color: #4a7fa5; }
+.ov-img.dragging { cursor: grabbing; z-index: 50; }
+
+/* LANDING */
+#landing {
+  position: fixed; inset: 0; background: #141414;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.landing-box {
+  background: #1a1a1a; border: 1px solid #262626;
+  border-radius: 6px; padding: 40px 44px;
+  max-width: 440px; width: 90%; text-align: center;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+}
+.landing-box .logo-big {
+  font-size: 11px; font-weight: 600; color: #505050;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.landing-box .tagline {
+  font-size: 20px; font-weight: 300; color: #909090;
+  margin-bottom: 32px; letter-spacing: -0.3px;
+}
+.landing-choices { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn {
+  padding: 14px 16px; border-radius: 4px;
+  border: 1px solid #262626;
+  background: #1e1e1e; color: #a0a0a0; cursor: pointer;
+  text-align: left; transition: all 0.15s;
+  display: flex; align-items: center; gap: 14px;
+}
+.choice-btn:hover { border-color: #3a3a3a; background: #222; color: #c0c0c0; }
+.choice-btn .ch-icon { font-size: 18px; opacity: 0.6; }
+.choice-btn .ch-title { font-size: 13px; font-weight: 500; color: #b0b0b0; margin-bottom: 2px; }
+.choice-btn .ch-desc { font-size: 11px; color: #505050; }
+
+/* MODALS */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200;
+}
+.modal {
+  background: #1a1a1a; border: 1px solid #2a2a2a;
+  border-radius: 5px; padding: 24px 28px;
+  max-width: 420px; width: 90%;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.7);
+}
+.modal h2 { font-size: 15px; font-weight: 500; color: #c0c0c0; margin-bottom: 4px; }
+.modal p { font-size: 12px; color: #505050; margin-bottom: 18px; line-height: 1.5; }
+.modal-drop {
+  border: 1px dashed #2e2e2e; border-radius: 4px;
+  padding: 24px; text-align: center; cursor: pointer;
+  transition: border-color 0.15s; margin-bottom: 14px;
+}
+.modal-drop:hover, .modal-drop.dragover { border-color: #4a7fa5; }
+.modal-drop p { font-size: 12px; color: #505050; line-height: 1.6; }
+.modal-drop .icon { font-size: 24px; margin-bottom: 6px; opacity: 0.5; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.modal input[type=text] {
+  width: 100%; background: #141414; border: 1px solid #2a2a2a;
+  border-radius: 3px; color: #c0c0c0; font-size: 13px;
+  padding: 7px 10px; margin-bottom: 12px;
+  font-family: 'Inter', sans-serif;
+}
+.modal input:focus { outline: none; border-color: #4a7fa5; }
+
+/* CLICK POPUP */
+#click-popup {
+  position: absolute; z-index: 200;
+  background: #1e1e1e; border: 1px solid #2e2e2e;
+  border-radius: 4px; padding: 10px 12px; min-width: 200px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.7);
+  display: none;
+  font-family: 'Inter', sans-serif;
+}
+#click-popup .cp-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+  color: #484848; margin-bottom: 8px; font-weight: 600;
+}
+#click-popup input[type=text], #click-popup textarea {
+  width: 100%; background: #141414; border: 1px solid #2a2a2a;
+  border-radius: 3px; color: #c0c0c0; font-size: 12px;
+  padding: 5px 8px; font-family: 'Inter', sans-serif;
+  outline: none; transition: border-color 0.12s;
+}
+#click-popup input[type=text]:focus, #click-popup textarea:focus {
+  border-color: #4a7fa5;
+}
+#click-popup textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+#click-popup .cp-close {
+  position: absolute; top: 6px; right: 8px;
+  background: none; border: none; color: #484848;
+  cursor: pointer; font-size: 14px; padding: 0;
+}
+#click-popup .cp-close:hover { color: #c0c0c0; }
+#click-popup .cp-cb-row {
+  display: flex; align-items: center; gap: 8px; padding: 4px 0;
+}
+#click-popup .cp-cb-row input[type=checkbox] { accent-color: #4a7fa5; }
+#click-popup .cp-cb-row label { font-size: 12px; color: #909090; cursor: pointer; }
+/* TOAST */
+#toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: #1e2e1e; border: 1px solid #3a6b4a; color: #6aaa80;
+  padding: 9px 14px; border-radius: 4px; font-size: 12px; font-weight: 500;
+  display: none; z-index: 999;
+}
+
+#scale-info {
+  position: fixed; bottom: 18px; left: 292px;
+  font-size: 10px; color: #404040;
+  background: #1a1a1a; padding: 3px 8px;
+  border-radius: 3px; border: 1px solid #242424;
+}
+
+/* DIVIDER */
+.sidebar-divider {
+  height: 1px; background: #222; margin: 8px 0;
+}
+</style>
+  <!-- Moduli prefatti: ogni file JS assegna i dati a MODULI_DATA["nomemodulo"] -->
+  <script>var MODULI_DATA = {};</script>
+  <script src="moduli/cartellaclinica.js"></script>
+  <script src="moduli/anamnestico.js"></script>
+  <script src="moduli/sanaerobusta.js"></script>
+  <script src="moduli/primaclassevolo.js"></script>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="landing-box">
+    <div class="logo-big">Form Builder</div>
+    <div class="tagline">Crea o modifica moduli</div>
+    <div class="landing-choices">
+      <button class="choice-btn" onclick="startNew()">
+        <span class="ch-icon">+</span>
+        <div>
+          <div class="ch-title">Nuovo progetto</div>
+          <div class="ch-desc">Carica un'immagine di sfondo e aggiungi campi da zero</div>
+        </div>
+      </button>
+      <button class="choice-btn" onclick="startImport()">
+        <span class="ch-icon">↗</span>
+        <div>
+          <div class="ch-title">Modifica progetto</div>
+          <div class="ch-desc">Carica un file .js salvato per modificare posizioni e campi</div>
+        </div>
+      </button>
+      <button class="choice-btn" onclick="startCompile()">
+        <span class="ch-icon">✎</span>
+        <div>
+          <div class="ch-title">Compila modulo</div>
+          <div class="ch-desc">Carica un file .js e compila i campi — il testo appare solo se scrivi</div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUOVO -->
+<div class="modal-overlay" id="modal-new" style="display:none">
+  <div class="modal">
+    <h2>Nuovo progetto</h2>
+    <p>Inserisci un nome e carica l'immagine di sfondo del modulo</p>
+    <input type="text" id="proj-name" placeholder="Nome progetto">
+    <div class="modal-drop" id="new-drop" onclick="document.getElementById('new-bg-input').click()"
+         ondragover="event.preventDefault();this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="handleBgDrop(event)">
+      <div class="icon">🖼</div>
+      <p>Clicca o trascina l'immagine di sfondo</p>
+    </div>
+    <input type="file" id="new-bg-input" accept="image/*" style="display:none" onchange="loadBgFile(event)">
+    <div id="new-bg-name" style="font-size:11px;color:#6aaa80;margin-bottom:12px;display:none;"></div>
+    <div class="modal-actions">
+      <button class="tb-btn" onclick="closeModal('modal-new')">Annulla</button>
+      <button class="tb-btn primary" onclick="createNew()">Crea →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORT -->
+<div class="modal-overlay" id="modal-import" style="display:none">
+  <div class="modal">
+    <h2>Importa progetto</h2>
+    <p>Carica il file .js esportato in precedenza</p>
+    <div class="modal-drop" id="imp-drop" onclick="document.getElementById('imp-json-input').click()"
+         ondragover="event.preventDefault();this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="handleJsonDrop(event)">
+      <div class="icon">📂</div>
+      <p>Clicca o trascina il file .js</p>
+    </div>
+    <input type="file" id="imp-json-input" accept=".js" style="display:none" onchange="loadJsonFile(event)">
+    <div id="imp-json-name" style="font-size:11px;color:#6aaa80;margin-bottom:12px;display:none;"></div>
+    <div class="modal-actions">
+      <button class="tb-btn" onclick="closeModal('modal-import')">Annulla</button>
+      <button class="tb-btn primary" onclick="importProject()">Importa →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMPILE -->
+<div class="modal-overlay" id="modal-compile" style="display:none">
+  <div class="modal">
+    <h2>Compila modulo</h2>
+
+    <!-- Preset dropdown -->
+    <div id="preset-section" style="margin-bottom:16px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#484848;font-weight:600;margin-bottom:6px;">Moduli prefatti</div>
+      <div style="position:relative;">
+        <div id="preset-dropdown-btn" onclick="togglePresetDropdown()"
+          style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:6px;border:1px solid #2e2e2e;background:#1a1a1a;color:#888;font-size:12px;font-family:Inter,sans-serif;cursor:pointer;user-select:none;">
+          <span id="preset-selected-label">Seleziona un modulo…</span>
+          <span id="preset-arrow" style="font-size:10px;transition:transform 0.15s;">▾</span>
+        </div>
+        <div id="preset-dropdown-list"
+          style="display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#1a1a1a;border:1px solid #2e2e2e;border-radius:6px;overflow:hidden;z-index:999;box-shadow:0 8px 24px #0008;">
+        </div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:#222;margin:0 0 14px;"></div>
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#484848;font-weight:600;margin-bottom:6px;">Oppure carica da file</div>
+    <div class="modal-drop" id="comp-drop" onclick="document.getElementById('comp-json-input').click()"
+         ondragover="event.preventDefault();this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="handleCompileDrop(event)">
+      <div class="icon">✎</div>
+      <p>Clicca o trascina il file .js</p>
+    </div>
+    <input type="file" id="comp-json-input" accept=".js" style="display:none" onchange="loadCompileJson(event)">
+    <div class="modal-actions" style="margin-top:10px;">
+      <button class="tb-btn" onclick="closeModal('modal-compile')">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADD FIELD -->
+<div class="modal-overlay" id="modal-add-field" style="display:none">
+  <div class="modal">
+    <h2>Aggiungi campo</h2>
+    <p>Scegli il tipo di campo da inserire nel documento</p>
+    <div class="landing-choices" style="gap:6px">
+      <button class="choice-btn" onclick="addField('text')">
+        <span class="ch-icon">T</span>
+        <div><div class="ch-title">Testo</div><div class="ch-desc">Campo su singola riga</div></div>
+      </button>
+      <button class="choice-btn" onclick="addField('multiline')">
+        <span class="ch-icon">≡</span>
+        <div><div class="ch-title">Testo multiriga</div><div class="ch-desc">Area con più righe e a capo configurabile</div></div>
+      </button>
+      <button class="choice-btn" onclick="addField('checkbox')">
+        <span class="ch-icon">✕</span>
+        <div><div class="ch-title">Segno di spunta</div><div class="ch-desc">Simbolo ✕ posizionabile su una casella</div></div>
+      </button>
+      <button class="choice-btn" onclick="addField('image')">
+        <span class="ch-icon">⬜</span>
+        <div><div class="ch-title">Immagine</div><div class="ch-desc">Timbro, firma grafica, logo</div></div>
+      </button>
+
+    </div>
+    <div class="modal-actions">
+      <button class="tb-btn" onclick="closeModal('modal-add-field')">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <span class="logo">Form Builder</span>
+  <span id="proj-title">—</span>
+  <div style="flex:1"></div>
+  <!-- Global font controls (editor only) -->
+  <div id="global-font-controls" style="display:none;align-items:center;gap:6px;">
+    <select id="g-font" onchange="setGlobalFont(this.value)" style="height:26px;padding:0 6px;border-radius:4px;border:1px solid #2e2e2e;background:#1e1e1e;color:#a0a0a0;font-size:11px;font-family:Inter,sans-serif;">
+      <option value="Arial Narrow, Arial, sans-serif">Stampatello</option>
+      <option value="'Caveat', cursive" selected>Penna Naturale</option>
+      <option value="'Dancing Script', cursive">Scrittura Elegante</option>
+      <option value="'Indie Flower', cursive">Handwriting</option>
+      <option value="'Permanent Marker', cursive">Pennarello</option>
+      <option value="'Rock Salt', cursive">Gessetto</option>
+      <option value="'Pacifico', cursive">Tondo Corsivo</option>
+      <option value="'Sacramento', cursive">Firma Elegante</option>
+      <option value="'Satisfy', cursive">Firma Fluida</option>
+      <option value="Georgia, serif">Serif</option>
+      <option value="'Courier New', monospace">Macchina</option>
+    </select>
+    <input type="number" id="g-size" value="22" min="6" max="120" onchange="setGlobalSize(this.value)"
+      style="width:48px;height:26px;padding:0 4px;border-radius:4px;border:1px solid #2e2e2e;background:#1e1e1e;color:#a0a0a0;font-size:11px;font-family:Inter,sans-serif;text-align:center;">
+    <input type="color" id="g-color" value="#1a1a1a" onchange="setGlobalColor(this.value)"
+      style="width:26px;height:26px;border-radius:4px;border:1px solid #2e2e2e;background:#1e1e1e;cursor:pointer;padding:2px;">
+    <div class="tb-sep"></div>
+  </div>
+  <button class="tb-btn" onclick="openModal('modal-add-field')" id="btn-add-field" style="display:none">+ Campo</button>
+  <div class="tb-sep" id="sep1" style="display:none"></div>
+  <button class="tb-btn" onclick="exportProject('js')" id="btn-export" style="display:none">Esporta JS</button>
+  <button class="tb-btn success" onclick="downloadPNG()" id="btn-png" style="display:none">Scarica PNG</button>
+  <div class="tb-sep" id="sep2" style="display:none"></div>
+  <button class="tb-btn" onclick="backToLanding()" id="btn-home" style="display:none">Home</button>
+</div>
+
+<!-- WORKSPACE -->
+<div id="workspace">
+  <div id="sidebar">
+    <div id="sidebar-tabs">
+      <div class="stab active" onclick="switchSTab('fields')" id="stab-fields">Campi</div>
+      <div class="stab" onclick="switchSTab('props')" id="stab-props">Proprietà</div>
+      <div class="stab" onclick="switchSTab('timbro')" id="stab-timbro">Immagini</div>
+    </div>
+    <div id="sidebar-body">
+      <div id="stab-fields-body">
+        <div style="display:flex;gap:4px;margin-bottom:8px;">
+          <button class="add-btn" style="flex:1;margin-bottom:0" onclick="openModal('modal-add-field')">+ Campo</button>
+          <button class="add-btn" style="flex:1;margin-bottom:0;border-color:#2e3a2e;color:#4a7050;" onclick="addGroup()">+ Gruppo</button>
+        </div>
+        <div id="fields-list"></div>
+      </div>
+      <div id="stab-props-body" style="display:none">
+        <div class="prop-empty" id="props-empty">Seleziona un campo<br>per modificarne le proprietà</div>
+        <div id="props-form" style="display:none"></div>
+      </div>
+      <div id="stab-timbro-body" style="display:none">
+        <div class="timbro-drop" onclick="document.getElementById('img-field-input').click()">
+          <p>Carica immagine<br>(timbro, firma, logo)</p>
+        </div>
+        <input type="file" id="img-field-input" accept="image/*" style="display:none" onchange="loadImageField(event)">
+        <img id="timbro-preview" src="" alt="">
+        <div id="img-field-props" style="display:none">
+          <div class="prop-row"><label>Larghezza (px)</label><input type="number" id="img-w" value="200" min="10" max="1000" oninput="updateImgSize()"></div>
+          <div class="prop-row"><label>Altezza (px)</label><input type="number" id="img-h" value="150" min="10" max="1000" oninput="updateImgSize()"></div>
+          <div class="prop-row"><label>Pos X</label><input type="number" id="img-x" value="400" oninput="updateImgPos()"></div>
+          <div class="prop-row"><label>Pos Y</label><input type="number" id="img-y" value="400" oninput="updateImgPos()"></div>
+        </div>
+        <div id="img-list" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPILER SIDEBAR -->
+  <div id="compiler-sidebar" style="display:none;width:280px;min-width:280px;background:#1a1a1a;border-right:1px solid #222;display:none;flex-direction:column;overflow:hidden;">
+    <div style="padding:10px 12px 8px;border-bottom:1px solid #222;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#444;font-weight:600;margin-bottom:4px;">Modalità compilazione</div>
+      <p style="font-size:11px;color:#404040;line-height:1.5;">Il testo appare sul documento solo quando scrivi. Le spunte sono visibili solo se selezionate.</p>
+    </div>
+    <div id="compiler-fields" style="flex:1;overflow-y:auto;padding:10px;"></div>
+    <div style="padding:8px 10px;border-top:1px solid #222;display:flex;flex-direction:column;gap:5px;">
+      <button class="tb-btn" onclick="resetCompiler()" style="width:100%;">Svuota tutto</button>
+      <button class="tb-btn" onclick="exportCompilerJson()" style="width:100%;border-color:#2e4a3a;color:#5a9070;">Esporta compilazione JSON</button>
+      <button class="tb-btn success" onclick="downloadPNG()" style="width:100%;">Scarica PNG</button>
+    </div>
+  </div>
+
+  <div id="canvas-wrap">
+    <div id="doc-container" style="width:800px;height:600px">
+      <img id="doc-bg" src="" alt="" style="display:none">
+      <div id="no-bg" onclick="document.getElementById('new-bg-input').click()">
+        <span class="icon-big">🖼</span>
+        <span>Carica immagine di sfondo</span>
+      </div>
+      <div id="click-popup">
+        <button class="cp-close" onclick="closeClickPopup()">✕</button>
+        <div class="cp-label" id="cp-label">Campo</div>
+        <div id="cp-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="scale-info" style="display:none"></div>
+
+<script>
+
+// ── STATE ──
+let project = {
+  name: 'Nuovo progetto',
+  bgBase64: null,
+  bgWidth: 800,
+  bgHeight: 600,
+  fields: [],   // {id, type:'text'|'checkbox'|'image', label, x, y, value, fontSize, fontStyle, fontFamily, color, width, height, src}
+};
+let selectedId = null;
+let nextId = 1;
+
+// ── LANDING ──
+function startNew() { openModal('modal-new'); }
+function startImport() { openModal('modal-import'); }
+
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ── NEW PROJECT ──
+let pendingBgBase64 = null, pendingBgW = 0, pendingBgH = 0;
+
+function handleBgDrop(e) {
+  e.preventDefault();
+  document.getElementById('new-drop').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if(file) processBgFile(file);
+}
+function loadBgFile(e) { const f = e.target.files[0]; if(f) processBgFile(f); }
+function processBgFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      pendingBgBase64 = ev.target.result;
+      pendingBgW = img.naturalWidth;
+      pendingBgH = img.naturalHeight;
+      const el = document.getElementById('new-bg-name');
+      el.style.display = 'block';
+      el.textContent = `✓ ${file.name} — ${img.naturalWidth}×${img.naturalHeight}px`;
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function createNew() {
+  if(!pendingBgBase64) { showToast('Carica prima uno sfondo!'); return; }
+  const name = document.getElementById('proj-name').value.trim() || 'Nuovo progetto';
+  project = { name, bgBase64: pendingBgBase64, bgWidth: pendingBgW, bgHeight: pendingBgH, fields: [] };
+  closeModal('modal-new');
+  initEditor();
+}
+
+// ── IMPORT ──
+let pendingJson = null;
+function handleJsonDrop(e) {
+  e.preventDefault();
+  document.getElementById('imp-drop').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if(file) processJsonFile(file);
+}
+function loadJsonFile(e) { const f = e.target.files[0]; if(f) processJsonFile(f); }
+function processJsonFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      let raw = ev.target.result.trim();
+      if(file.name.endsWith('.js') || raw.startsWith('MODULI_DATA')) {
+        raw = raw.replace(/^\s*MODULI_DATA\s*\[\s*["'][^"']*["']\s*\]\s*=\s*/, '').replace(/;\s*$/, '');
+      }
+      pendingJson = JSON.parse(raw);
+      const el = document.getElementById('imp-json-name');
+      el.style.display = 'block';
+      el.textContent = `✓ ${file.name}`;
+    } catch(err) { showToast('File non valido: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+function importProject() {
+  if(!pendingJson) { showToast('Carica prima un file .js!'); return; }
+  const p = pendingJson;
+  // Support both new format and legacy AREU format
+  if(p.bgBase64) {
+    project = p;
+    if(!project.groups) project.groups = [];
+  } else {
+    // Legacy format: fields/checkboxes/timbro arrays, no bg embedded
+    project = {
+      name: p.name || 'Progetto importato',
+      bgBase64: null, bgWidth: 1024, bgHeight: 1536,
+      fields: []
+    };
+    // Convert legacy text fields
+    if(p.fields) p.fields.forEach(f => {
+      project.fields.push({
+        id: 'f_' + (nextId++),
+        type: 'text',
+        label: f.label || f.id,
+        x: f.x, y: f.y,
+        value: f.value || '',
+        fontSize: f.fontSize || 22,
+        fontStyle: f.fontStyle || 'normal',
+        fontFamily: f.fontFamily || "'Caveat', cursive",
+        color: f.color || '#1a1a1a'
+      });
+    });
+    // Convert legacy checkboxes
+    if(p.checkboxes) p.checkboxes.forEach(c => {
+      project.fields.push({
+        id: 'cb_' + (nextId++),
+        type: 'checkbox',
+        label: c.label || c.id,
+        x: c.x, y: c.y - 18,
+        checked: c.checked || false,
+        fontSize: 20, color: '#1a1a1a'
+      });
+    });
+    // Convert timbro
+    if(p.timbro && p.timbro.src) {
+      project.fields.push({
+        id: 'img_' + (nextId++),
+        type: 'image', label: 'Timbro',
+        x: p.timbro.pos.x, y: p.timbro.pos.y,
+        width: p.timbro.width, height: p.timbro.height,
+        src: p.timbro.src
+      });
+    }
+  }
+  closeModal('modal-import');
+  initEditor();
+}
+
+// ── INIT EDITOR ──
+function initEditor() {
+  if(!project.groups) project.groups = [];
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('proj-title').innerHTML = project.name;
+  document.getElementById('btn-add-field').style.display = '';
+  document.getElementById('btn-export').style.display = '';
+  
+  document.getElementById('btn-png').style.display = '';
+  document.getElementById('global-font-controls').style.display = 'flex';
+  document.getElementById('btn-home').style.display = '';
+  // Set canvas
+  const container = document.getElementById('doc-container');
+  container.style.width = project.bgWidth + 'px';
+  container.style.height = project.bgHeight + 'px';
+  document.getElementById('scale-info').textContent = `${project.bgWidth}×${project.bgHeight}px`;
+  const bg = document.getElementById('doc-bg');
+  const noBg = document.getElementById('no-bg');
+  if(project.bgBase64) {
+    bg.src = project.bgBase64;
+    bg.style.display = 'block';
+    noBg.style.display = 'none';
+  } else {
+    bg.style.display = 'none';
+    noBg.style.display = 'flex';
+  }
+  // Give each field a unique id if missing
+  project.fields.forEach(f => { if(!f.id) f.id = 'f_' + (nextId++); });
+  // Sync nextId to avoid ID collisions with already-loaded fields/groups
+  project.fields.forEach(f => {
+    const n = parseInt((f.id || '').replace(/^[^_]+_/, ''));
+    if(!isNaN(n) && n >= nextId) nextId = n + 1;
+  });
+  (project.groups || []).forEach(g => {
+    const n = parseInt((g.id || '').replace(/^[^_]+_/, ''));
+    if(!isNaN(n) && n >= nextId) nextId = n + 1;
+  });
+  rebuildAll();
+}
+
+// ── ADD FIELD ──
+function addField(type) {
+  closeModal('modal-add-field');
+  const cx = Math.round((project.bgWidth  || 794) / 2);
+  const cy = Math.round((project.bgHeight || 1123) / 2);
+  const id = 'f_' + (nextId++);
+  let field;
+  if(type === 'text') {
+    field = { id, type, label: 'Campo ' + nextId, x: cx, y: cy, value: 'Testo', fontSize: gSize, fontStyle: 'normal', fontFamily: gFont, color: gColor };
+  } else if(type === 'checkbox') {
+    field = { id, type, label: 'Checkbox ' + nextId, x: cx, y: cy, checked: true, fontSize: 20, color: '#1a1a1a' };
+  } else if(type === 'image') {
+    field = { id, type, label: 'Immagine ' + nextId, x: cx, y: cy, width: 200, height: 150, src: null };
+  } else if(type === 'multiline') {
+    field = { id, type, label: 'Multiriga ' + nextId, x: cx, y: cy,
+      value: '', fontSize: gSize, fontStyle: 'normal', fontFamily: gFont,
+      color: gColor, lineHeight: 1.5, numLines: 4, lineWidth: 400 };
+  }
+  if(!field) return;
+  project.fields.push(field);
+  buildOverlay(field);
+  buildFieldList();
+  buildImgList();
+  // selectField() switches to 'props' tab — we want to stay on 'fields' tab
+  // so we do the selection manually without the tab switch
+  selectedId = id;
+  document.querySelectorAll('.fcard').forEach(e => e.classList.remove('selected'));
+  const ov = document.getElementById('ov_' + id);
+  if(ov) ov.classList.add('sel');
+  const fc = document.getElementById('fc_' + id);
+  if(fc) { fc.classList.add('selected'); fc.scrollIntoView({block:'nearest'}); }
+  buildPropsPanel(id);
+  switchSTab(type === 'image' ? 'props' : 'fields');
+}
+
+function loadImageField(e, forId) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    // Find the image field (last added or forId)
+    const target = forId
+      ? project.fields.find(f => f.id === forId)
+      : project.fields.filter(f => f.type === 'image').pop();
+    if(!target) return;
+    target.src = ev.target.result;
+    document.getElementById('timbro-preview').src = ev.target.result;
+    document.getElementById('timbro-preview').style.display = 'block';
+    document.getElementById('img-field-props').style.display = 'block';
+    document.getElementById('img-w').value = target.width || 200;
+    document.getElementById('img-h').value = target.height || 150;
+    document.getElementById('img-x').value = target.x;
+    document.getElementById('img-y').value = target.y;
+    rebuildAll();
+    selectField(target.id);
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateImgSize() {
+  const f = project.fields.find(f => f.id === selectedId && f.type === 'image');
+  if(!f) return;
+  f.width = parseInt(document.getElementById('img-w').value) || 200;
+  f.height = parseInt(document.getElementById('img-h').value) || 150;
+  const ov = document.getElementById('ov_' + selectedId);
+  if(ov) { const img = ov.querySelector('img'); if(img){ img.width=f.width; img.height=f.height; } }
+}
+function updateImgPos() {
+  const f = project.fields.find(f => f.id === selectedId && f.type === 'image');
+  if(!f) return;
+  f.x = parseInt(document.getElementById('img-x').value) || 0;
+  f.y = parseInt(document.getElementById('img-y').value) || 0;
+  const ov = document.getElementById('ov_' + selectedId);
+  if(ov) { ov.style.left = f.x + 'px'; ov.style.top = f.y + 'px'; }
+}
+
+// ── REBUILD ──
+function buildImgList() {
+  const list = document.getElementById('img-list');
+  if(!list) return;
+  list.innerHTML = '';
+  (project.fields||[]).filter(f=>f.type==='image').forEach(f => {
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #222;border-radius:4px;margin-bottom:4px;cursor:pointer;';
+    row.innerHTML=`<span>🖼</span><span style="font-size:11px;flex:1">${escHtml(f.label)}</span>`;
+    row.addEventListener('click',()=>selectField(f.id));
+    list.appendChild(row);
+  });
+}
+function rebuildAll() {
+  const container = document.getElementById('doc-container');
+  container.querySelectorAll('.ov-field,.ov-cb,.ov-img,.ov-multiline').forEach(e => e.remove());
+  project.fields.forEach(f => buildOverlay(f));
+  buildFieldList();
+  buildImgList();
+}
+
+function buildOverlay(f) {
+  const container = document.getElementById('doc-container');
+  if(f.type === 'text') {
+    const el = document.createElement('span');
+    el.className = 'ov-field';
+    el.id = 'ov_' + f.id;
+    el.style.left = f.x + 'px';
+    el.style.top = f.y + 'px';
+    el.style.fontSize = (f.fontSize||22) + 'px';
+    const fs = f.fontStyle || 'normal';
+    el.style.fontStyle = fs.includes('italic') ? 'italic' : 'normal';
+    el.style.fontWeight = fs.includes('bold') ? '700' : '400';
+    el.style.fontFamily = f.fontFamily || "'Caveat', cursive";
+    el.style.color = f.color || '#1a1a1a';
+    el.textContent = f.value || '';
+    makeDraggable(el, f.id);
+    el.addEventListener('click', e => { e.stopPropagation(); selectField(f.id); });
+    container.appendChild(el);
+  } else if(f.type === 'checkbox') {
+    const el = document.createElement('span');
+    el.className = 'ov-cb';
+    el.id = 'ov_' + f.id;
+    el.style.left = f.x + 'px';
+    el.style.top = f.y + 'px';
+    el.style.fontSize = (f.fontSize||20) + 'px';
+    el.style.color = f.color || '#1a1a1a';
+    el.style.display = f.checked !== false ? 'block' : 'none';
+    el.textContent = '✕';
+    makeDraggable(el, f.id);
+    el.addEventListener('click', e => { e.stopPropagation(); selectField(f.id); });
+    container.appendChild(el);
+  } else if(f.type === 'multiline') {
+    const el = document.createElement('div');
+    el.className = 'ov-multiline';
+    el.id = 'ov_' + f.id;
+    el.style.left = f.x + 'px';
+    el.style.top = f.y + 'px';
+    el.style.width = (f.lineWidth || 400) + 'px';
+    const fs = f.fontSize || 20;
+    const lh = f.lineHeight || 1.5;
+    const lineHeightPx = fs * lh;
+    el.style.height = (lineHeightPx * (f.numLines || 4)) + 'px';
+    el.style.fontFamily = f.fontFamily || "'Caveat', cursive";
+    el.style.fontSize = fs + 'px';
+    el.style.color = f.color || '#1a1a1a';
+    const fst = f.fontStyle || 'normal';
+    el.style.fontStyle = fst.includes('italic') ? 'italic' : 'normal';
+    el.style.fontWeight = fst.includes('bold') ? '700' : '400';
+    // Build lines
+    el.innerHTML = '';
+    const lines = (f.value || '').split('\n');
+    for(let i = 0; i < (f.numLines || 4); i++) {
+      const span = document.createElement('span');
+      span.className = 'ml-line';
+      span.style.height = lineHeightPx + 'px';
+      span.style.lineHeight = lineHeightPx + 'px';
+      span.textContent = lines[i] || '';
+      el.appendChild(span);
+    }
+    makeDraggable(el, f.id);
+    el.addEventListener('click', e => { e.stopPropagation(); selectField(f.id); });
+    container.appendChild(el);
+  } else if(f.type === 'image') {
+    const el = document.createElement('div');
+    el.className = 'ov-img';
+    el.id = 'ov_' + f.id;
+    el.style.position = 'absolute';
+    el.style.left = f.x + 'px';
+    el.style.top = f.y + 'px';
+    el.style.cursor = 'grab';
+    el.style.width = (f.width||200) + 'px';
+    el.style.height = (f.height||150) + 'px';
+    el.style.display = 'flex';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+    if(f.src) {
+      el.style.border = 'none';
+      const img = document.createElement('img');
+      img.src = f.src;
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'contain';
+      img.style.display = 'block';
+      img.style.pointerEvents = 'none';
+      el.appendChild(img);
+    } else {
+      el.style.border = '1px dashed #3a3a5a';
+      el.style.background = 'rgba(74,127,165,0.04)';
+      const ph = document.createElement('div');
+      ph.style.cssText = 'font-size:11px;color:#4a6080;font-family:Inter,sans-serif;text-align:center;padding:8px;pointer-events:none;line-height:1.6;';
+      ph.innerHTML = '&#128247;<br>' + escHtml(f.label||'Immagine') + '<br><span style="font-size:10px;color:#303050">Carica da Proprietà</span>';
+      el.appendChild(ph);
+    }
+    makeDraggable(el, f.id);
+    el.addEventListener('click', e => { e.stopPropagation(); selectField(f.id); });
+    container.appendChild(el);
+  }
+}
+
+function makeDraggable(el, id) {
+  let sx,sy,sl,st,dragging=false,moved=false;
+  el.addEventListener('mousedown', e => {
+    e.preventDefault();
+    dragging = true; moved = false;
+    el.classList.add('dragging');
+    sx = e.clientX; sy = e.clientY;
+    sl = parseInt(el.style.left)||0;
+    st = parseInt(el.style.top)||0;
+    const onMove = mv => {
+      if(!dragging) return;
+      const dx = mv.clientX - sx, dy = mv.clientY - sy;
+      if(!moved && Math.sqrt(dx*dx+dy*dy) < 4) return;
+      moved = true;
+      const nl = Math.round(sl + dx);
+      const nt = Math.round(st + dy);
+      el.style.left = nl + 'px'; el.style.top = nt + 'px';
+      const f = project.fields.find(f => f.id === id);
+      if(f) { f.x = nl; f.y = nt; }
+      if(selectedId === id) syncPropsPosition(nl, nt);
+      const posEl = document.getElementById('fpos_' + id);
+      if(posEl) posEl.textContent = `${nl}, ${nt}`;
+    };
+    const onUp = () => {
+      dragging = false; el.classList.remove('dragging');
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      if(!moved) selectField(id);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
+function syncPropsPosition(x, y) {
+  const px = document.getElementById('prop-x');
+  const py = document.getElementById('prop-y');
+  if(px) px.value = x;
+  if(py) py.value = y;
+}
+
+// ── GROUPS ──
+const GROUP_COLORS = ['#1e2a38','#1a2e22','#2e1e1e','#2e2c1a','#1e1e2e','#2e1e2c','#1a2e2c','#2e2418'];
+const GROUP_DOTS   = ['#4a7fa5','#5a9070','#c06060','#a09050','#7060a0','#a06090','#50909a','#b07040'];
+
+function addGroup() {
+  if(!project.groups) project.groups = [];
+  const id = 'g_' + (nextId++);
+  project.groups.push({ id, name: 'Gruppo ' + (project.groups.length+1), colorIdx: project.groups.length % GROUP_COLORS.length, collapsed: false, fieldIds: [] });
+  buildFieldList();
+}
+
+function deleteGroup(gid) {
+  if(!confirm('Elimina il gruppo? I campi rimarranno.')) return;
+  project.groups = (project.groups||[]).filter(g => g.id !== gid);
+  buildFieldList();
+}
+
+function toggleGroup(gid) {
+  const g = (project.groups||[]).find(g => g.id === gid);
+  if(g) { g.collapsed = !g.collapsed; buildFieldList(); }
+}
+
+function setGroupColor(gid, idx) {
+  const g = (project.groups||[]).find(g => g.id === gid);
+  if(g) { g.colorIdx = idx; buildFieldList(); }
+}
+
+function toggleColorPicker(gid) {
+  const cp = document.getElementById('cp_' + gid);
+  if(cp) cp.style.display = cp.style.display === 'none' ? 'block' : 'none';
+}
+
+function assignToGroup(fid, gid) {
+  (project.groups||[]).forEach(g => { g.fieldIds = (g.fieldIds||[]).filter(id => id !== fid); });
+  if(gid) {
+    const g = (project.groups||[]).find(g => g.id === gid);
+    if(g) { if(!g.fieldIds) g.fieldIds=[]; g.fieldIds.push(fid); }
+  }
+  buildFieldList();
+}
+
+// ── DRAG TO REORDER (native HTML5) ──
+let _dragFid = null;
+let _dragOverFid = null;
+let _dragTop = true; // inserting before or after target
+let _dragGid = null; // group being dragged
+let _dragOverGid = null;
+
+function makeFieldCard(f) {
+  const card = document.createElement('div');
+  card.className = 'fcard' + (f.id === selectedId ? ' selected' : '');
+  card.id = 'fc_' + f.id;
+  card.dataset.fid = f.id;
+  card.draggable = true;
+  const typeLabel = f.type==='text'?'testo':f.type==='checkbox'?'spunta':f.type==='multiline'?'multiriga':'immagine';
+  const typeClass = f.type==='text'?'type-text':f.type==='checkbox'?'type-cb':f.type==='multiline'?'type-text':'type-img';
+  const preview = f.type==='text'?(f.value||'—')
+    :f.type==='checkbox'?(f.checked?'✕ attivo':'○ nascosto')
+    :f.type==='multiline'?(f.value?f.value.substring(0,28)+'…':'— vuoto —')
+    :(f.src?'🖼 caricata':'⚠ nessuna img');
+  const groupOpts = '<option value="">— nessun gruppo —</option>'
+    + (project.groups||[]).map(g=>`<option value="${g.id}" ${(g.fieldIds||[]).includes(f.id)?'selected':''}>${escHtml(g.name)}</option>`).join('');
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="drag-handle" title="Trascina per riordinare">⠿</span>
+      <div style="flex:1;min-width:0;">
+        <div class="fc-label">${escHtml(f.label)} <span class="type-badge ${typeClass}">${typeLabel}</span></div>
+        <div class="fc-type" id="fpos_${f.id}">${f.x}, ${f.y}</div>
+        <div class="fc-val">${escHtml(preview)}</div>
+      </div>
+    </div>
+    <div class="fc-actions">
+      <button onclick="event.stopPropagation();deleteField('${f.id}')">✕</button>
+      <button onclick="event.stopPropagation();duplicateField('${f.id}')">⊕</button>
+      <select style="flex:1;font-size:10px;background:#141414;border:1px solid #222;border-radius:2px;color:#585858;padding:1px 3px;"
+        onclick="event.stopPropagation()"
+        onchange="event.stopPropagation();assignToGroup('${f.id}',this.value)">${groupOpts}</select>
+    </div>`;
+  card.addEventListener('click', () => selectField(f.id));
+
+  // Native drag events
+  card.addEventListener('dragstart', e => {
+    _dragFid = f.id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', f.id);
+    setTimeout(() => card.classList.add('dragging'), 0);
+  });
+  card.addEventListener('dragend', () => {
+    card.classList.remove('dragging');
+    document.querySelectorAll('.fcard').forEach(c => {
+      c.classList.remove('drag-over-top', 'drag-over-bot');
+    });
+  });
+  card.addEventListener('dragover', e => {
+    e.preventDefault();
+    if(_dragFid === f.id) return;
+    const r = card.getBoundingClientRect();
+    const half = r.top + r.height / 2;
+    document.querySelectorAll('.fcard').forEach(c => c.classList.remove('drag-over-top','drag-over-bot'));
+    if(e.clientY < half) {
+      card.classList.add('drag-over-top');
+      _dragTop = true;
+    } else {
+      card.classList.add('drag-over-bot');
+      _dragTop = false;
+    }
+    _dragOverFid = f.id;
+  });
+  card.addEventListener('dragleave', () => {
+    card.classList.remove('drag-over-top', 'drag-over-bot');
+  });
+  card.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation();
+    card.classList.remove('drag-over-top', 'drag-over-bot');
+    if(!_dragFid || _dragFid === f.id) return;
+    const fromIdx = project.fields.findIndex(x => x.id === _dragFid);
+    let toIdx = project.fields.findIndex(x => x.id === f.id);
+    if(fromIdx < 0 || toIdx < 0) return;
+    const [moved] = project.fields.splice(fromIdx, 1);
+    toIdx = project.fields.findIndex(x => x.id === f.id);
+    if(!_dragTop) toIdx += 1;
+    project.fields.splice(toIdx, 0, moved);
+    _dragFid = null; _dragOverFid = null;
+    buildFieldList();
+  });
+  const handle = card.querySelector('.drag-handle');
+  handle.addEventListener('mousedown', () => { card.draggable = true; });
+
+  return card;
+}
+
+// ── FIELD LIST ──
+function buildFieldList() {
+  const list = document.getElementById('fields-list');
+  list.innerHTML = '';
+  const groups = project.groups || [];
+  const groupedIds = new Set(groups.flatMap(g => g.fieldIds||[]));
+
+  // Render groups
+  groups.forEach(g => {
+    const ci = g.colorIdx ?? 0;
+    const bg = GROUP_COLORS[ci % GROUP_COLORS.length];
+    const dot = GROUP_DOTS[ci % GROUP_DOTS.length];
+
+    const block = document.createElement('div');
+    block.className = 'group-block';
+    block.style.cssText = `border-color:${dot}44;background:${bg};`;
+
+    // Header
+    const hdr = document.createElement('div');
+    hdr.className = 'group-header';
+    hdr.style.background = bg;
+    hdr.innerHTML = `
+      <span class="drag-handle group-drag-handle" title="Trascina per riordinare il gruppo" onmousedown="event.stopPropagation()">⠿</span>
+      <span class="group-arrow ${g.collapsed?'':'open'}">▶</span>
+      <span class="group-dot" style="background:${dot}"></span>
+      <input class="group-name-el" value="${escHtml(g.name)}"
+        onclick="event.stopPropagation()"
+        oninput="event.stopPropagation();((g)=>{if(g)g.name=this.value})((project.groups||[]).find(g=>g.id==='${g.id}'))">
+      <div class="group-actions">
+        <button title="Colore" onclick="event.stopPropagation();toggleColorPicker('${g.id}')">◉</button>
+        <button class="del" title="Elimina" onclick="event.stopPropagation();deleteGroup('${g.id}')">✕</button>
+      </div>`;
+    hdr.addEventListener('click', () => toggleGroup(g.id));
+    block.appendChild(hdr);
+
+    // Color picker
+    const cp = document.createElement('div');
+    cp.id = 'cp_' + g.id;
+    cp.style.cssText = 'display:none;padding:5px 8px;background:rgba(0,0,0,0.25);';
+    const sw = document.createElement('div');
+    sw.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;';
+    GROUP_DOTS.forEach((c, i) => {
+      const s = document.createElement('div');
+      s.style.cssText = `width:14px;height:14px;border-radius:3px;background:${c};cursor:pointer;border:2px solid ${i===(g.colorIdx??0)?'#fff':'transparent'};box-sizing:border-box;`;
+      s.onclick = (e) => { e.stopPropagation(); setGroupColor(g.id, i); };
+      sw.appendChild(s);
+    });
+    cp.appendChild(sw);
+    block.appendChild(cp);
+
+    // Body
+    const body = document.createElement('div');
+    body.style.cssText = `padding:4px 5px 5px;display:${g.collapsed?'none':'block'}`;
+    const gFields = (g.fieldIds||[]).map(id => project.fields.find(f=>f.id===id)).filter(Boolean);
+    if(!gFields.length) {
+      const em = document.createElement('div');
+      em.style.cssText = 'font-size:10px;color:#383838;padding:6px 4px;text-align:center;';
+      em.textContent = 'Vuoto — assegna campi col menu ▾';
+      body.appendChild(em);
+    }
+    gFields.forEach(f => body.appendChild(makeFieldCard(f)));
+    block.appendChild(body);
+
+    // Group drag & drop
+    const dragHandle = hdr.querySelector('.group-drag-handle');
+    if(dragHandle) dragHandle.addEventListener('mousedown', () => { block.draggable = true; });
+    block.addEventListener('dragstart', e => {
+      _dragGid = g.id;
+      _dragFid = null; // don't interfere with field drag
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', 'group:' + g.id);
+      setTimeout(() => block.classList.add('dragging'), 0);
+    });
+    block.addEventListener('dragend', () => {
+      block.draggable = false;
+      block.classList.remove('dragging');
+      _dragGid = null; _dragOverGid = null;
+      document.querySelectorAll('.group-block').forEach(b => b.classList.remove('drag-over-top','drag-over-bot'));
+    });
+    block.addEventListener('dragover', e => {
+      if(!_dragGid || _dragGid === g.id) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = block.getBoundingClientRect();
+      document.querySelectorAll('.group-block').forEach(b => b.classList.remove('drag-over-top','drag-over-bot'));
+      if(e.clientY < r.top + r.height / 2) {
+        block.classList.add('drag-over-top'); _dragTop = true;
+      } else {
+        block.classList.add('drag-over-bot'); _dragTop = false;
+      }
+      _dragOverGid = g.id;
+    });
+    block.addEventListener('dragleave', e => {
+      if(!block.contains(e.relatedTarget)) block.classList.remove('drag-over-top','drag-over-bot');
+    });
+    block.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      block.classList.remove('drag-over-top','drag-over-bot');
+      if(!_dragGid || _dragGid === g.id) return;
+      const groups = project.groups;
+      const fromIdx = groups.findIndex(x => x.id === _dragGid);
+      let toIdx = groups.findIndex(x => x.id === g.id);
+      if(fromIdx < 0 || toIdx < 0) return;
+      const [movedG] = groups.splice(fromIdx, 1);
+      toIdx = groups.findIndex(x => x.id === g.id);
+      if(!_dragTop) toIdx += 1;
+      groups.splice(toIdx, 0, movedG);
+      _dragGid = null; _dragOverGid = null;
+      buildFieldList();
+    });
+
+    list.appendChild(block);
+  });
+
+  // Ungrouped
+  const ungrouped = project.fields.filter(f => !groupedIds.has(f.id));
+  if(ungrouped.length > 0) {
+    if(groups.length > 0) {
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#343434;font-weight:600;padding:8px 2px 4px;';
+      lbl.textContent = 'Senza gruppo';
+      list.appendChild(lbl);
+    }
+    ungrouped.forEach(f => list.appendChild(makeFieldCard(f)));
+  }
+}
+// ── SELECT ──
+function selectField(id) {
+  selectedId = id;
+  document.querySelectorAll('.ov-field,.ov-cb,.ov-img,.ov-multiline').forEach(e => e.classList.remove('sel'));
+  document.querySelectorAll('.fcard').forEach(e => e.classList.remove('selected'));
+  const ov = document.getElementById('ov_' + id);
+  if(ov) ov.classList.add('sel');
+  const fc = document.getElementById('fc_' + id);
+  if(fc) fc.classList.add('selected');
+  buildPropsPanel(id);
+  switchSTab('props');
+}
+
+// ── PROPS ──
+function buildPropsPanel(id) {
+  const f = project.fields.find(f => f.id === id);
+  if(!f) return;
+  document.getElementById('props-empty').style.display = 'none';
+  const form = document.getElementById('props-form');
+  form.style.display = 'block';
+
+  if(f.type === 'text') {
+    form.innerHTML = `
+      <div class="prop-section">
+        <h4>Contenuto</h4>
+        <div class="prop-row"><label>Etichetta campo</label><input type="text" id="pp-label" value="${escAttr(f.label)}" oninput="updateProp('label',this.value)"></div>
+        <div class="prop-row"><label>Valore / Testo</label><input type="text" id="pp-value" value="${escAttr(f.value||'')}" oninput="updateProp('value',this.value)"></div>
+      </div>
+      <div class="prop-section">
+        <h4>Posizione</h4>
+        <div class="prop-row row2"><div><label>X</label><input type="number" id="prop-x" value="${f.x}" oninput="updatePropNum('x',this.value)"></div>
+        <div><label>Y</label><input type="number" id="prop-y" value="${f.y}" oninput="updatePropNum('y',this.value)"></div></div>
+      </div>
+      <div class="prop-section">
+        <h4>Testo</h4>
+        <div class="prop-row"><label>Font Size</label><input type="number" id="pp-fs" value="${f.fontSize||22}" min="6" max="120" oninput="updatePropNum('fontSize',this.value)"></div>
+        <div class="prop-row"><label>Stile</label><select id="pp-style" onchange="updateProp('fontStyle',this.value)">
+          <option value="normal" ${f.fontStyle==='normal'?'selected':''}>Normale</option>
+          <option value="italic" ${f.fontStyle==='italic'?'selected':''}>Corsivo</option>
+          <option value="bold" ${f.fontStyle==='bold'?'selected':''}>Grassetto</option>
+          <option value="bold italic" ${f.fontStyle==='bold italic'?'selected':''}>Grassetto Corsivo</option>
+        </select></div>
+        <div class="prop-row"><label>Font</label><select id="pp-font" onchange="updateProp('fontFamily',this.value)">
+          <option value="Arial Narrow, Arial, sans-serif" ${f.fontFamily==='Arial Narrow, Arial, sans-serif'?'selected':''}>Stampatello (Arial)</option>
+          <option value="'Caveat', cursive" ${f.fontFamily==="'Caveat', cursive"?'selected':''}>Penna Naturale (Caveat)</option>
+          <option value="'Dancing Script', cursive" ${f.fontFamily==="'Dancing Script', cursive"?'selected':''}>Scrittura Elegante (Dancing Script)</option>
+          <option value="'Indie Flower', cursive" ${f.fontFamily==="'Indie Flower', cursive"?'selected':''}>Handwriting (Indie Flower)</option>
+          <option value="'Permanent Marker', cursive" ${f.fontFamily==="'Permanent Marker', cursive"?'selected':''}>Pennarello (Permanent Marker)</option>
+          <option value="'Rock Salt', cursive" ${f.fontFamily==="'Rock Salt', cursive"?'selected':''}>Gessetto (Rock Salt)</option>
+          <option value="'Pacifico', cursive" ${f.fontFamily==="'Pacifico', cursive"?'selected':''}>Tondo Corsivo (Pacifico)</option>
+          <option value="'Sacramento', cursive" ${f.fontFamily==="'Sacramento', cursive"?'selected':''}>Firma Elegante (Sacramento)</option>
+          <option value="'Satisfy', cursive" ${f.fontFamily==="'Satisfy', cursive"?'selected':''}>Firma Fluida (Satisfy)</option>
+          <option value="Georgia, serif" ${f.fontFamily==='Georgia, serif'?'selected':''}>Serif Classico (Georgia)</option>
+          <option value="'Courier New', monospace" ${f.fontFamily==="'Courier New', monospace"?'selected':''}>Macchina da scrivere</option>
+        </select></div>
+        <div class="prop-row"><label>Colore</label><input type="color" id="pp-color" value="${f.color||'#1a1a1a'}" onchange="updateProp('color',this.value)"></div>
+      </div>`;
+  } else if(f.type === 'checkbox') {
+    form.innerHTML = `
+      <div class="prop-section">
+        <h4>Checkbox</h4>
+        <div class="prop-row"><label>Etichetta</label><input type="text" id="pp-label" value="${escAttr(f.label)}" oninput="updateProp('label',this.value)"></div>
+        <div class="prop-row"><label>Visibile</label>
+          <select id="pp-checked" onchange="updatePropBool('checked',this.value==='true')">
+            <option value="true" ${f.checked!==false?'selected':''}>✕ Visibile</option>
+            <option value="false" ${f.checked===false?'selected':''}>○ Nascosto</option>
+          </select>
+        </div>
+      </div>
+      <div class="prop-section">
+        <h4>Posizione</h4>
+        <div class="prop-row row2"><div><label>X</label><input type="number" id="prop-x" value="${f.x}" oninput="updatePropNum('x',this.value)"></div>
+        <div><label>Y</label><input type="number" id="prop-y" value="${f.y}" oninput="updatePropNum('y',this.value)"></div></div>
+      </div>
+      <div class="prop-section">
+        <h4>Stile</h4>
+        <div class="prop-row"><label>Dimensione</label><input type="number" id="pp-fs" value="${f.fontSize||20}" min="8" max="80" oninput="updatePropNum('fontSize',this.value)"></div>
+        <div class="prop-row"><label>Colore</label><input type="color" id="pp-color" value="${f.color||'#1a1a1a'}" onchange="updateProp('color',this.value)"></div>
+      </div>`;
+  } else if(f.type === 'multiline') {
+    form.innerHTML = `
+      <div class="prop-section">
+        <h4>Contenuto</h4>
+        <div class="prop-row"><label>Etichetta campo</label><input type="text" id="pp-label" value="${escAttr(f.label)}" oninput="updateProp('label',this.value)"></div>
+        <div class="prop-row"><label>Testo (usa Invio per andare a capo)</label>
+          <textarea id="pp-ml-value" rows="5" style="width:100%;background:var(--field-bg);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-size:12px;padding:6px 8px;font-family:IBM Plex Mono,monospace;resize:vertical;" oninput="updateProp('value',this.value)">${escHtml(f.value||'')}</textarea>
+        </div>
+      </div>
+      <div class="prop-section">
+        <h4>Posizione</h4>
+        <div class="prop-row" style="display:flex;gap:6px;"><div style="flex:1"><label>X</label><input type="number" id="prop-x" value="${f.x}" oninput="updatePropNum('x',this.value)"></div>
+        <div style="flex:1"><label>Y</label><input type="number" id="prop-y" value="${f.y}" oninput="updatePropNum('y',this.value)"></div></div>
+      </div>
+      <div class="prop-section">
+        <h4>Dimensioni area</h4>
+        <div class="prop-row" style="display:flex;gap:6px;">
+          <div style="flex:1"><label>Larghezza (px)</label><input type="number" id="pp-lw" value="${f.lineWidth||400}" min="50" max="1500" oninput="updatePropNum('lineWidth',this.value)"></div>
+          <div style="flex:1"><label>Altezza (px)</label><input type="number" id="pp-th" value="${Math.round((f.fontSize||20)*(f.lineHeight||1.5)*(f.numLines||4))}" min="10" max="3000" oninput="updateMlHeight(this.value)"></div>
+        </div>
+        <div class="prop-row"><label>Numero di righe</label><input type="number" id="pp-nl" value="${f.numLines||4}" min="1" max="30" oninput="updatePropNum('numLines',this.value);syncMlHeightInput()"></div>
+        <div class="prop-row"><label>Interlinea</label><input type="number" id="pp-lh" value="${f.lineHeight||1.5}" min="0.8" max="4" step="0.1" oninput="updatePropNum('lineHeight',this.value);syncMlHeightInput()"></div>
+      </div>
+      <div class="prop-section">
+        <h4>Testo</h4>
+        <div class="prop-row"><label>Font Size</label><input type="number" id="pp-fs" value="${f.fontSize||20}" min="6" max="120" oninput="updatePropNum('fontSize',this.value)"></div>
+        <div class="prop-row"><label>Stile</label><select id="pp-style" onchange="updateProp('fontStyle',this.value)">
+          <option value="normal" ${f.fontStyle==='normal'?'selected':''}>Normale</option>
+          <option value="italic" ${f.fontStyle==='italic'?'selected':''}>Corsivo</option>
+          <option value="bold" ${f.fontStyle==='bold'?'selected':''}>Grassetto</option>
+          <option value="bold italic" ${f.fontStyle==='bold italic'?'selected':''}>Grassetto Corsivo</option>
+        </select></div>
+        <div class="prop-row"><label>Font</label><select id="pp-font" onchange="updateProp('fontFamily',this.value)">
+          <option value="Arial Narrow, Arial, sans-serif" ${f.fontFamily==='Arial Narrow, Arial, sans-serif'?'selected':''}>Stampatello (Arial)</option>
+          <option value="'Caveat', cursive" ${f.fontFamily==="'Caveat', cursive"?'selected':''}>Penna Naturale (Caveat)</option>
+          <option value="'Dancing Script', cursive" ${f.fontFamily==="'Dancing Script', cursive"?'selected':''}>Scrittura Elegante (Dancing Script)</option>
+          <option value="'Indie Flower', cursive" ${f.fontFamily==="'Indie Flower', cursive"?'selected':''}>Handwriting (Indie Flower)</option>
+          <option value="'Permanent Marker', cursive" ${f.fontFamily==="'Permanent Marker', cursive"?'selected':''}>Pennarello (Permanent Marker)</option>
+          <option value="'Rock Salt', cursive" ${f.fontFamily==="'Rock Salt', cursive"?'selected':''}>Gessetto (Rock Salt)</option>
+          <option value="'Pacifico', cursive" ${f.fontFamily==="'Pacifico', cursive"?'selected':''}>Tondo Corsivo (Pacifico)</option>
+          <option value="'Sacramento', cursive" ${f.fontFamily==="'Sacramento', cursive"?'selected':''}>Firma Elegante (Sacramento)</option>
+          <option value="'Satisfy', cursive" ${f.fontFamily==="'Satisfy', cursive"?'selected':''}>Firma Fluida (Satisfy)</option>
+          <option value="Georgia, serif" ${f.fontFamily==='Georgia, serif'?'selected':''}>Serif Classico (Georgia)</option>
+          <option value="'Courier New', monospace" ${f.fontFamily==="'Courier New', monospace"?'selected':''}>Macchina da scrivere</option>
+        </select></div>
+        <div class="prop-row"><label>Colore</label><input type="color" id="pp-color" value="${f.color||'#1a1a1a'}" onchange="updateProp('color',this.value)"></div>
+      </div>`;
+  } else if(f.type === 'image') {
+    form.innerHTML = `
+      <div class="prop-section">
+        <h4>Immagine</h4>
+        <div class="prop-row"><label>Etichetta</label><input type="text" id="pp-label" value="${escAttr(f.label)}" oninput="updateProp('label',this.value)"></div>
+        <div class="prop-row"><label>Cambia immagine</label>
+          <button class="tb-btn" onclick="document.getElementById('img-field-input2').click()" style="width:100%">📎 Carica nuova</button>
+          <input type="file" id="img-field-input2" accept="image/*" style="display:none" onchange="replaceImageField(event,'${f.id}')">
+        </div>
+      </div>
+      <div class="prop-section">
+        <h4>Posizione & Dimensione</h4>
+        <div class="prop-row row2"><div><label>X</label><input type="number" id="prop-x" value="${f.x}" oninput="updatePropNum('x',this.value)"></div>
+        <div><label>Y</label><input type="number" id="prop-y" value="${f.y}" oninput="updatePropNum('y',this.value)"></div></div>
+        <div class="prop-row row2"><div><label>Larghezza</label><input type="number" id="pp-w" value="${f.width||200}" oninput="updatePropNum('width',this.value)"></div>
+        <div><label>Altezza</label><input type="number" id="pp-h" value="${f.height||150}" oninput="updatePropNum('height',this.value)"></div></div>
+      </div>
+      <div class="prop-section">
+        <h4>Rotazione</h4>
+        <div class="prop-row">
+          <label>Angolo: <span id="rot-val">${f.rotation||0}</span>°</label>
+          <input type="range" id="pp-rot" min="-180" max="180" value="${f.rotation||0}"
+            style="width:100%;accent-color:#4a7fa5;margin-top:4px;"
+            oninput="document.getElementById('rot-val').textContent=this.value;updatePropNum('rotation',this.value)">
+        </div>
+        <div class="prop-row" style="display:flex;gap:6px;">
+          <button onclick="updatePropNum('rotation',0);document.getElementById('pp-rot').value=0;document.getElementById('rot-val').textContent=0"
+            style="flex:1;padding:5px;border:1px solid #2a2a2a;border-radius:3px;background:#141414;color:#888;font-size:11px;cursor:pointer;">Reset 0°</button>
+          <button onclick="updatePropNum('rotation',90);document.getElementById('pp-rot').value=90;document.getElementById('rot-val').textContent=90"
+            style="flex:1;padding:5px;border:1px solid #2a2a2a;border-radius:3px;background:#141414;color:#888;font-size:11px;cursor:pointer;">+90°</button>
+          <button onclick="updatePropNum('rotation',-90);document.getElementById('pp-rot').value=-90;document.getElementById('rot-val').textContent=-90"
+            style="flex:1;padding:5px;border:1px solid #2a2a2a;border-radius:3px;background:#141414;color:#888;font-size:11px;cursor:pointer;">-90°</button>
+        </div>
+      </div>`;
+  }
+}
+
+function replaceImageField(e, id) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const f = project.fields.find(f => f.id === id);
+    if(!f) return;
+    f.src = ev.target.result;
+    rebuildAll();
+    selectField(id);
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateProp(key, val) {
+  const f = project.fields.find(f => f.id === selectedId);
+  if(!f) return;
+  f[key] = val;
+  refreshOverlay(f);
+  if(key === 'label') buildFieldList();
+}
+function updatePropNum(key, val) {
+  const f = project.fields.find(f => f.id === selectedId);
+  if(!f) return;
+  f[key] = parseFloat(val) || 0;
+  refreshOverlay(f);
+  if(f.type === 'multiline' && (key==='fontSize'||key==='lineHeight'||key==='numLines')) syncMlHeightInput();
+}
+function updatePropBool(key, val) {
+  const f = project.fields.find(f => f.id === selectedId);
+  if(!f) return;
+  f[key] = val;
+  refreshOverlay(f);
+}
+// Set total height in px → recalc numLines and update overlay
+function updateMlHeight(val) {
+  const f = project.fields.find(f => f.id === selectedId);
+  if(!f) return;
+  const px = parseFloat(val) || 10;
+  const lhpx = (f.fontSize||20) * (f.lineHeight||1.5);
+  f.numLines = Math.max(1, Math.round(px / lhpx));
+  const nlEl = document.getElementById('pp-nl');
+  if(nlEl) nlEl.value = f.numLines;
+  refreshOverlay(f);
+}
+// Keep the height input in sync when numLines or lineHeight change
+function syncMlHeightInput() {
+  const f = project.fields.find(f => f.id === selectedId);
+  if(!f) return;
+  const thEl = document.getElementById('pp-th');
+  if(thEl) thEl.value = Math.round((f.fontSize||20)*(f.lineHeight||1.5)*(f.numLines||4));
+}
+
+
+function refreshOverlay(f) {
+  const ov = document.getElementById('ov_' + f.id);
+  if(!ov) return;
+  ov.style.left = f.x + 'px'; ov.style.top = f.y + 'px';
+  if(f.type === 'text') {
+    ov.style.fontSize = (f.fontSize||22) + 'px';
+    const fs = f.fontStyle||'normal';
+    ov.style.fontStyle = fs.includes('italic') ? 'italic' : 'normal';
+    ov.style.fontWeight = fs.includes('bold') ? '700' : '400';
+    ov.style.fontFamily = f.fontFamily || "'Caveat', cursive";
+    ov.style.color = f.color || '#1a1a1a';
+    ov.textContent = f.value || '';
+  } else if(f.type === 'checkbox') {
+    ov.style.fontSize = (f.fontSize||20) + 'px';
+    ov.style.color = f.color || '#1a1a1a';
+    ov.style.display = f.checked !== false ? 'block' : 'none';
+  } else if(f.type === 'multiline') {
+    ov.style.left = f.x + 'px'; ov.style.top = f.y + 'px';
+    ov.style.width = (f.lineWidth||400) + 'px';
+    const fs2 = f.fontSize||20;
+    const lh2 = f.lineHeight||1.5;
+    const lhpx = fs2 * lh2;
+    ov.style.height = (lhpx * (f.numLines||4)) + 'px';
+    ov.style.fontSize = fs2 + 'px';
+    ov.style.fontFamily = f.fontFamily || "'Caveat', cursive";
+    ov.style.color = f.color || '#1a1a1a';
+    const fst2 = f.fontStyle||'normal';
+    ov.style.fontStyle = fst2.includes('italic') ? 'italic' : 'normal';
+    ov.style.fontWeight = fst2.includes('bold') ? '700' : '400';
+    ov.innerHTML = '';
+    const lines2 = (f.value||'').split('\n');
+    for(let i = 0; i < (f.numLines||4); i++) {
+      const sp = document.createElement('span');
+      sp.className = 'ml-line';
+      sp.style.height = lhpx + 'px';
+      sp.style.lineHeight = lhpx + 'px';
+      sp.textContent = lines2[i] || '';
+      ov.appendChild(sp);
+    }
+  } else if(f.type === 'image') {
+    ov.style.left = f.x + 'px'; ov.style.top = f.y + 'px';
+    ov.style.width = (f.width||200) + 'px';
+    ov.style.height = (f.height||150) + 'px';
+    ov.style.transform = `rotate(${f.rotation||0}deg)`;
+    if(f.src) {
+      ov.style.border = 'none'; ov.style.background = 'none';
+      let img = ov.querySelector('img');
+      if(!img) { ov.innerHTML=''; img=document.createElement('img'); img.style.cssText='width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;'; ov.appendChild(img); }
+      img.src = f.src;
+    }
+  }
+  const posEl = document.getElementById('fpos_' + f.id);
+  if(posEl) posEl.textContent = `${f.x}, ${f.y}`;
+}
+
+function deleteField(id) {
+  const f = project.fields.find(f=>f.id===id);
+  if(f && f.type === 'image') { f.src = null; } // free base64 before removing
+  project.fields = project.fields.filter(f => f.id !== id);
+  if(selectedId === id) { selectedId = null; document.getElementById('props-form').style.display = 'none'; document.getElementById('props-empty').style.display = 'block'; }
+  rebuildAll();
+}
+function duplicateField(id) {
+  const f = project.fields.find(f => f.id === id);
+  if(!f) return;
+  const newF = JSON.parse(JSON.stringify(f));
+  newF.id = 'f_' + (nextId++);
+  newF.label = newF.label + ' (copia)';
+  newF.x += 20; newF.y += 20;
+  project.fields.push(newF);
+  buildOverlay(newF);
+  buildFieldList();
+  buildImgList();
+  selectField(newF.id);
+  switchSTab('fields');
+}
+
+// ── SIDEBAR TABS ──
+function switchSTab(name) {
+  ['fields','props','timbro'].forEach(t => {
+    document.getElementById('stab-' + t + '-body').style.display = t === name ? 'block' : 'none';
+    document.getElementById('stab-' + t).classList.toggle('active', t === name);
+  });
+}
+
+// ── EXPORT / IMPORT ──
+function exportProject(fmt) {
+  const data = JSON.parse(JSON.stringify(project));
+  const safeName = (project.name || 'progetto').replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_]/g,'').toLowerCase();
+  const content = 'MODULI_DATA["' + safeName + '"] = ' + JSON.stringify(data, null, 2) + ';';
+  const blob = new Blob([content], { type: 'application/javascript' });
+  const a = document.createElement('a');
+  a.download = safeName + '.js';
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  showToast('✓ Esportato come ' + safeName + '.js!');
+}
+
+// ── PNG EXPORT ──
+function downloadPNG() {
+  // Clean selection borders
+  document.querySelectorAll('.ov-field,.ov-cb,.ov-img').forEach(el => {
+    el.classList.remove('sel','dragging');
+    el.style.border = 'none'; el.style.outline = 'none';
+  });
+  const container = document.getElementById('doc-container');
+  const noBg = document.getElementById('no-bg');
+  noBg.style.display = 'none';
+  setTimeout(() => {
+    html2canvas(container, { scale:1, useCORS:true, allowTaint:true,
+      width: project.bgWidth, height: project.bgHeight, logging: false }).then(canvas => {
+      const a = document.createElement('a');
+      a.download = (project.name.replace(/\s+/g,'_') || 'documento') + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('✓ PNG scaricato!');
+      setTimeout(() => rebuildAll(), 300);
+    });
+  }, 80);
+}
+
+// ── HOME ──
+function backToLanding() {
+  if(!confirm('Tornare alla home? Le modifiche non salvate andranno perse.')) return;
+  project = { name:'Nuovo progetto', bgBase64:null, bgWidth:800, bgHeight:600, fields:[] };
+  selectedId = null;
+  document.getElementById('landing').style.display = 'flex';
+  document.getElementById('btn-add-field').style.display = 'none';
+  document.getElementById('btn-export').style.display = 'none';
+  document.getElementById('btn-png').style.display = 'none';
+  document.getElementById('btn-home').style.display = 'none';
+  document.getElementById('global-font-controls').style.display = 'none';
+  document.getElementById('sidebar').style.display = '';
+  document.getElementById('compiler-sidebar').style.display = 'none';
+  document.getElementById('doc-container').querySelectorAll('.ov-field,.ov-cb,.ov-img,.ov-comp,.ov-comp-ml,.ov-comp-cb,[id^=ovc_img_]').forEach(e=>e.remove());
+  closeClickPopup();
+  document.getElementById('doc-container').removeEventListener('click', handleDocClick);
+  document.getElementById('doc-container').style.cursor = '';
+  pendingBgBase64 = null; pendingJson = null; pendingCompileJson = null;
+  document.getElementById('proj-name').value = '';
+  document.getElementById('new-bg-name').style.display = 'none';
+  document.getElementById('imp-json-name').style.display = 'none';
+}
+
+// ── COMPILER MODE ──
+// ── PRESET FORMS ──
+// Per aggiungere un modulo prefatto, copia il JSON esportato dall'editor
+// e incollalo come valore di "data" qui sotto.
+const PRESET_FORMS = [
+  { name: 'Cartella Clinica',                        key: 'cartellaclinica' },
+  { name: 'Certificato Anamnestico',                 key: 'anamnestico' },
+  { name: 'Certificato Sana e Robusta Costituzione', key: 'sanaerobusta' },
+  { name: 'Certificato Prima Classe Volo',           key: 'primaclassevolo' },
+];
+let presetDropdownOpen = false;
+
+function renderPresets() {
+  const list = document.getElementById('preset-dropdown-list');
+  list.innerHTML = '';
+  PRESET_FORMS.forEach((preset, i) => {
+    const item = document.createElement('div');
+    item.style.cssText = 'padding:10px 14px;font-size:12px;font-family:Inter,sans-serif;color:#b0b0b0;cursor:pointer;border-bottom:1px solid #222;transition:background 0.1s;';
+    item.textContent = '📄  ' + preset.name;
+    item.onmouseover = () => { item.style.background = '#252525'; item.style.color = '#e0e0e0'; };
+    item.onmouseout  = () => { item.style.background = ''; item.style.color = '#b0b0b0'; };
+    item.onclick = () => {
+      const label = document.getElementById('preset-selected-label');
+      const data = MODULI_DATA[preset.key];
+      if(!data) {
+        alert('Modulo non trovato.\nAssicurati che il file moduli/' + preset.key + '.js sia nella stessa cartella dell\'HTML e che contenga:\nMODULI_DATA["' + preset.key + '"] = { ...il tuo JSON... }');
+        return;
+      }
+      closePresetDropdown();
+      label.textContent = preset.name;
+      label.style.color = '#6aaa80';
+      pendingCompileJson = data;
+      openCompiler();
+    };
+    list.appendChild(item);
+  });
+  // Remove border from last item
+  if(list.lastChild) list.lastChild.style.borderBottom = 'none';
+}
+
+function togglePresetDropdown() {
+  presetDropdownOpen ? closePresetDropdown() : openPresetDropdown();
+}
+function openPresetDropdown() {
+  presetDropdownOpen = true;
+  document.getElementById('preset-dropdown-list').style.display = 'block';
+  document.getElementById('preset-arrow').style.transform = 'rotate(180deg)';
+}
+function closePresetDropdown() {
+  presetDropdownOpen = false;
+  document.getElementById('preset-dropdown-list').style.display = 'none';
+  document.getElementById('preset-arrow').style.transform = '';
+}
+
+let pendingCompileJson = null;
+
+function startCompile() { renderPresets(); openModal('modal-compile'); closePresetDropdown(); }
+
+function handleCompileDrop(e) {
+  e.preventDefault();
+  document.getElementById('comp-drop').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if(file) processCompileFile(file);
+}
+function loadCompileJson(e) { const f = e.target.files[0]; if(f) processCompileFile(f); }
+function processCompileFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      let raw = ev.target.result.trim();
+      if(file.name.endsWith('.js') || raw.startsWith('MODULI_DATA')) {
+        raw = raw.replace(/^\s*MODULI_DATA\s*\[\s*["'][^"']*["']\s*\]\s*=\s*/, '').replace(/;\s*$/, '');
+      }
+      pendingCompileJson = JSON.parse(raw);
+      openCompiler(); // open immediately, no confirm needed
+    } catch(err) { alert('JSON non valido: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+function openCompiler() {
+  if(!pendingCompileJson) { showToast('Carica prima un file .js!'); return; }
+  closeModal('modal-compile');
+  project = pendingCompileJson;
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('proj-title').textContent = (project.name||'Progetto') + ' — Compilazione';
+  document.getElementById('btn-export').style.display = 'none';
+  
+  document.getElementById('btn-add-field').style.display = 'none';
+  document.getElementById('btn-png').style.display = 'none';
+  document.getElementById('global-font-controls').style.display = 'flex';
+  document.getElementById('btn-home').style.display = '';
+  // Hide editor sidebar, show compiler sidebar
+  document.getElementById('sidebar').style.display = 'none';
+  const cs = document.getElementById('compiler-sidebar');
+  cs.style.display = 'flex';
+  // Set up canvas
+  const container = document.getElementById('doc-container');
+  const w = project.bgWidth||1024, h = project.bgHeight||1536;
+  container.style.width = w + 'px'; container.style.height = h + 'px';
+  const bg = document.getElementById('doc-bg');
+  const noBg = document.getElementById('no-bg');
+  if(project.bgBase64) {
+    bg.src = project.bgBase64; bg.style.display = 'block';
+    noBg.style.display = 'none';
+  }
+  // Build invisible overlays
+  container.querySelectorAll('.ov-comp,.ov-comp-ml,.ov-comp-cb,.ov-field,.ov-cb,.ov-img,[id^=ovc_img_]').forEach(e=>e.remove());
+  (project.fields||[]).forEach(f => buildCompilerOverlay(f, container));
+  // Show static images (with rotation)
+  (project.fields||[]).filter(f=>f.type==='image'&&f.src).forEach(f => {
+    const img = document.createElement('img');
+    img.id = 'ovc_img_'+f.id;
+    img.src = f.src;
+    img.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;width:${f.width||200}px;height:${f.height||150}px;pointer-events:none;object-fit:contain;transform:rotate(${f.rotation||0}deg);`;
+    container.appendChild(img);
+  });
+  // Build compiler form
+  buildCompilerForm();
+  // Load previously compiled values if any
+  loadCompiledValues();
+  // Enable click-to-edit on document
+  enableClickToEdit();
+}
+
+function buildCompilerOverlay(f, container) {
+  if(f.type === 'text') {
+    const el = document.createElement('span');
+    el.className = 'ov-comp'; el.id = 'ovc_' + f.id;
+    el.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;font-size:${f.fontSize||22}px;font-family:${f.fontFamily||"'Caveat',cursive"};color:${f.color||'#1a1a1a'};white-space:nowrap;line-height:1;`;
+    const fs = f.fontStyle||'normal';
+    el.style.fontStyle = fs.includes('italic')?'italic':'normal';
+    el.style.fontWeight = fs.includes('bold')?'700':'400';
+    container.appendChild(el);
+  } else if(f.type === 'multiline') {
+    const el = document.createElement('div');
+    el.className = 'ov-comp-ml'; el.id = 'ovc_' + f.id;
+    const lhpx = (f.fontSize||20)*(f.lineHeight||1.5);
+    el.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;width:${f.lineWidth||400}px;height:${lhpx*(f.numLines||4)}px;font-size:${f.fontSize||20}px;font-family:${f.fontFamily||"'Caveat',cursive"};color:${f.color||'#1a1a1a'};`;
+    const fs = f.fontStyle||'normal';
+    el.style.fontStyle = fs.includes('italic')?'italic':'normal';
+    el.style.fontWeight = fs.includes('bold')?'700':'400';
+    container.appendChild(el);
+  } else if(f.type === 'checkbox') {
+    const el = document.createElement('span');
+    el.className = 'ov-comp-cb'; el.id = 'ovc_' + f.id;
+    el.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;font-size:${f.fontSize||20}px;color:${f.color||'#1a1a1a'};display:none;`;
+    el.textContent = '✕';
+    container.appendChild(el);
+  }
+}
+
+function buildCompilerForm() {
+  const panel = document.getElementById('compiler-fields');
+  panel.innerHTML = '';
+  const groups = project.groups || [];
+  const groupedIds = new Set(groups.flatMap(g => g.fieldIds||[]));
+  const allFields = project.fields || [];
+  const GD = ['#4a7fa5','#5a9070','#c06060','#a09050','#7060a0','#a06090','#50909a','#b07040'];
+  const GB = ['#1e2a38','#1a2e22','#2e1e1e','#2e2c1a','#1e1e2e','#2e1e2c','#1a2e2c','#2e2418'];
+
+  function makeCompField(f) {
+    if(f.type==='text') {
+      const row=document.createElement('div'); row.className='comp-field-row';
+      row.innerHTML=`<label>${escHtml(f.label)}</label><input type="text" id="inp_${f.id}" placeholder="..." oninput="onCompText('${f.id}',this.value)">`;
+      return row;
+    } else if(f.type==='multiline') {
+      const row=document.createElement('div'); row.className='comp-field-row';
+      row.innerHTML=`<label>${escHtml(f.label)}</label><textarea id="inp_${f.id}" rows="${Math.min(f.numLines||4,6)}" placeholder="Invio per andare a capo..." oninput="onCompMl('${f.id}',this.value)"></textarea>`;
+      return row;
+    } else if(f.type==='checkbox') {
+      const row=document.createElement('div'); row.className='comp-cb-row';
+      row.innerHTML=`<input type="checkbox" id="cbc_${f.id}" onchange="onCompCb('${f.id}',this.checked)"><label for="cbc_${f.id}">${escHtml(f.label)}</label>`;
+      return row;
+    } else if(f.type==='image') {
+      const row=document.createElement('div'); row.className='comp-field-row';
+      row.style.cssText='border:1px solid #222;border-radius:4px;padding:8px;margin-bottom:6px;';
+      row.innerHTML=`<label style="margin-bottom:6px;display:block;">${escHtml(f.label)}</label>
+        <div id="comp-img-preview-${f.id}" style="display:${f.src?'block':'none'};margin-bottom:6px;"><img src="${f.src||''}" style="max-width:100%;border-radius:3px;opacity:0.7;"></div>
+        <button onclick="document.getElementById('comp-img-input-${f.id}').click()" style="width:100%;padding:6px;border:1px dashed #2a2a2a;border-radius:3px;background:transparent;color:#606060;font-size:11px;font-family:Inter,sans-serif;cursor:pointer;margin-bottom:6px;">${f.src?'↺ Cambia immagine':'📎 Carica immagine'}</button>
+        <input type="file" id="comp-img-input-${f.id}" accept="image/*" style="display:none" onchange="onCompImg('${f.id}',this)">
+        <label style="display:block;font-size:10px;color:#484848;margin-top:6px;margin-bottom:2px;">Rotazione: <span id="comp-rot-val-${f.id}">${f.rotation||0}</span>°</label>
+        <input type="range" id="comp-rot-${f.id}" min="-180" max="180" value="${f.rotation||0}" style="width:100%;accent-color:#4a7fa5;" oninput="onCompRot('${f.id}',this.value)">
+        <div style="display:flex;gap:4px;margin-top:4px;">
+          <button onclick="onCompRot('${f.id}',0);document.getElementById('comp-rot-${f.id}').value=0" style="flex:1;padding:4px;border:1px solid #222;border-radius:3px;background:transparent;color:#555;font-size:10px;cursor:pointer;">0°</button>
+          <button onclick="onCompRot('${f.id}',90);document.getElementById('comp-rot-${f.id}').value=90" style="flex:1;padding:4px;border:1px solid #222;border-radius:3px;background:transparent;color:#555;font-size:10px;cursor:pointer;">90°</button>
+          <button onclick="onCompRot('${f.id}',-90);document.getElementById('comp-rot-${f.id}').value=-90" style="flex:1;padding:4px;border:1px solid #222;border-radius:3px;background:transparent;color:#555;font-size:10px;cursor:pointer;">-90°</button>
+          <button onclick="onCompRot('${f.id}',180);document.getElementById('comp-rot-${f.id}').value=180" style="flex:1;padding:4px;border:1px solid #222;border-radius:3px;background:transparent;color:#555;font-size:10px;cursor:pointer;">180°</button>
+        </div>`;
+      return row;
+    }
+    return null;
+  }
+
+  // Render groups
+  groups.forEach(g => {
+    const ci = g.colorIdx??0;
+    const dot = GD[ci%GD.length], bg = GB[ci%GB.length];
+    const gFields = (g.fieldIds||[]).map(id=>allFields.find(f=>f.id===id)).filter(Boolean);
+    if(!gFields.length) return;
+    const block=document.createElement('div');
+    block.style.cssText=`border:1px solid ${dot}55;border-radius:4px;margin-bottom:8px;overflow:hidden;background:${bg};`;
+    const hdr=document.createElement('div');
+    hdr.style.cssText='display:flex;align-items:center;gap:6px;padding:7px 9px;cursor:pointer;user-select:none;';
+    const arrow=document.createElement('span');
+    arrow.style.cssText='font-size:9px;color:#505050;transition:transform 0.15s;display:inline-block;';
+    arrow.textContent='▶'; arrow.style.transform='rotate(0deg)';
+    const dotEl=document.createElement('span');
+    dotEl.style.cssText=`width:8px;height:8px;border-radius:2px;background:${dot};flex-shrink:0;`;
+    const nameEl=document.createElement('span');
+    nameEl.style.cssText='flex:1;font-size:12px;font-weight:500;color:#909090;';
+    nameEl.textContent=g.name;
+    const countEl=document.createElement('span');
+    countEl.style.cssText='font-size:10px;color:#404040;';
+    countEl.textContent=gFields.length;
+    hdr.appendChild(arrow); hdr.appendChild(dotEl); hdr.appendChild(nameEl); hdr.appendChild(countEl);
+    const body=document.createElement('div');
+    body.style.cssText='padding:4px 7px 7px;display:none;';
+    gFields.forEach(f=>{const el=makeCompField(f);if(el)body.appendChild(el);});
+    hdr.addEventListener('click',()=>{
+      const open=arrow.style.transform==='rotate(90deg)';
+      arrow.style.transform=open?'rotate(0deg)':'rotate(90deg)';
+      body.style.display=open?'none':'block';
+    });
+    block.appendChild(hdr); block.appendChild(body);
+    panel.appendChild(block);
+  });
+
+  // Ungrouped
+  const ungrouped=allFields.filter(f=>!groupedIds.has(f.id));
+  if(ungrouped.length) {
+    if(groups.length) {
+      const lbl=document.createElement('div');
+      lbl.style.cssText='font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#343434;font-weight:600;padding:8px 2px 4px;';
+      lbl.textContent='Senza gruppo'; panel.appendChild(lbl);
+    }
+    ungrouped.forEach(f=>{const el=makeCompField(f);if(el)panel.appendChild(el);});
+  }
+}
+
+
+function onCompText(id, val) {
+  const ov = document.getElementById('ovc_'+id); if(!ov) return;
+  ov.textContent = val;
+  ov.style.fontFamily = gFont;
+  ov.style.fontSize = gSize + 'px';
+  ov.style.color = gColor;
+}
+
+function loadCompiledValues() {
+  (project.fields||[]).forEach(f => {
+    if(f.compiledValue !== undefined) {
+      if(f.type==='text') {
+        const el=document.getElementById('inp_'+f.id);
+        if(el){el.value=f.compiledValue;onCompText(f.id,f.compiledValue);}
+      } else if(f.type==='multiline') {
+        const el=document.getElementById('inp_'+f.id);
+        if(el){el.value=f.compiledValue;onCompMl(f.id,f.compiledValue);}
+      }
+    }
+    if(f.compiledChecked !== undefined && f.type==='checkbox') {
+      const el=document.getElementById('cbc_'+f.id);
+      if(el){el.checked=f.compiledChecked;onCompCb(f.id,f.compiledChecked);}
+    }
+  });
+}
+
+
+function onCompMl(id, val) {
+  const ov = document.getElementById('ovc_'+id); if(!ov) return;
+  const f = (project.fields||[]).find(f=>f.id===id); if(!f) return;
+  ov.style.fontFamily = gFont;
+  ov.style.fontSize = gSize + 'px';
+  ov.style.color = gColor;
+  ov.innerHTML='';
+  const lhpx = gSize * (f.lineHeight||1.5);
+  val.split('\n').forEach((line,i)=>{ if(i>=(f.numLines||4))return; const sp=document.createElement('span'); sp.className='ml-line'; sp.style.height=lhpx+'px'; sp.style.lineHeight=lhpx+'px'; sp.textContent=line; ov.appendChild(sp); });
+}
+function onCompCb(id, checked) {
+  const ov = document.getElementById('ovc_'+id); if(ov) ov.style.display=checked?'block':'none';
+}
+function onCompRot(id, deg) {
+  deg = parseFloat(deg)||0;
+  const f = (project.fields||[]).find(f=>f.id===id);
+  if(f) f.rotation = deg;
+  const ov = document.getElementById('ovc_img_'+id);
+  if(ov) ov.style.transform = `rotate(${deg}deg)`;
+  const valEl = document.getElementById('comp-rot-val-'+id);
+  if(valEl) valEl.textContent = deg;
+}
+function onCompImg(id, input) {
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    // Update project field src
+    const f = (project.fields||[]).find(f=>f.id===id);
+    if(f) f.src = ev.target.result;
+    // Update or create overlay
+    let ov = document.getElementById('ovc_img_'+id);
+    if(!ov) {
+      ov = document.createElement('img');
+      ov.id = 'ovc_img_'+id;
+      ov.style.cssText = `position:absolute;left:${f.x}px;top:${f.y}px;width:${f.width||200}px;height:${f.height||150}px;pointer-events:none;object-fit:contain;`;
+      document.getElementById('doc-container').appendChild(ov);
+    }
+    ov.src = ev.target.result;
+    ov.style.transform = `rotate(${f.rotation||0}deg)`;
+    // Update sidebar preview
+    const preview = document.getElementById('comp-img-preview-'+id);
+    if(preview) {
+      preview.style.display = 'block';
+      preview.querySelector('img').src = ev.target.result;
+    }
+    // Update button text
+    const btn = input.previousElementSibling;
+    if(btn) btn.textContent = '↺ Cambia immagine';
+  };
+  reader.readAsDataURL(file);
+}
+function resetCompiler() {
+  document.querySelectorAll('#compiler-fields input[type=text],#compiler-fields textarea').forEach(el=>{el.value='';el.dispatchEvent(new Event('input'));});
+  document.querySelectorAll('#compiler-fields input[type=checkbox]').forEach(el=>{el.checked=false;el.dispatchEvent(new Event('change'));});
+  document.querySelectorAll('[id^=ovc_img_]').forEach(el=>el.remove());
+}
+
+// ── CLICK-TO-EDIT ──
+let compilerMode = false;
+
+function enableClickToEdit() {
+  const container = document.getElementById('doc-container');
+  container.style.cursor = 'crosshair';
+  container.addEventListener('click', handleDocClick);
+}
+
+function handleDocClick(e) {
+  if(e.target.id === 'click-popup' || document.getElementById('click-popup').contains(e.target)) return;
+  const container = document.getElementById('doc-container');
+  const rect = container.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+
+  const candidates = (project.fields||[]).filter(f => f.type !== 'image');
+  if(!candidates.length) return;
+
+  // 1) Try exact hit on the actual overlay element bounding box (with a small padding)
+  const PAD = 8;
+  let hit = null;
+  candidates.forEach(f => {
+    const ov = document.getElementById('ovc_' + f.id);
+    if(!ov) return;
+    const ovRect = ov.getBoundingClientRect();
+    // Convert to container-relative coords
+    const ox1 = ovRect.left - rect.left - PAD;
+    const oy1 = ovRect.top  - rect.top  - PAD;
+    const ox2 = ovRect.right  - rect.left + PAD;
+    const oy2 = ovRect.bottom - rect.top  + PAD;
+    if(clickX >= ox1 && clickX <= ox2 && clickY >= oy1 && clickY <= oy2) {
+      hit = f;
+    }
+  });
+  if(hit) { openClickPopup(hit, clickX, clickY, container); return; }
+
+  // 2) Fallback: nearest field, but only within a reasonable distance cutoff
+  const CUTOFF = 80;
+  let nearest = null, minDist = Infinity;
+  candidates.forEach(f => {
+    let fx = f.x, fy = f.y;
+    if(f.type === 'text') {
+      const ov = document.getElementById('ovc_' + f.id);
+      if(ov) {
+        const ovRect = ov.getBoundingClientRect();
+        fx = ovRect.left - rect.left + ovRect.width / 2;
+        fy = ovRect.top  - rect.top  + ovRect.height / 2;
+      }
+    } else if(f.type === 'multiline') {
+      fx = f.x + (f.lineWidth||400)/2;
+      fy = f.y + ((f.fontSize||20)*(f.lineHeight||1.5)*(f.numLines||4))/2;
+    } else if(f.type === 'checkbox') {
+      fx = f.x + 10; fy = f.y + 10;
+    }
+    const dist = Math.sqrt((clickX - fx)**2 + (clickY - fy)**2);
+    if(dist < minDist) { minDist = dist; nearest = f; }
+  });
+
+  if(!nearest || minDist > CUTOFF) return;
+  openClickPopup(nearest, clickX, clickY, container);
+}
+
+function openClickPopup(f, cx, cy, container) {
+  const popup = document.getElementById('click-popup');
+  const labelEl = document.getElementById('cp-label');
+  const contentEl = document.getElementById('cp-content');
+
+  labelEl.textContent = f.label || f.type;
+  contentEl.innerHTML = '';
+
+  // Font selector row (only for text/multiline/date fields)
+  if(f.type !== 'checkbox' && f.type !== 'image') {
+    const fontRow = document.createElement('div');
+    fontRow.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #2a2a2a;';
+    
+    const fontToggle = document.createElement('button');
+    fontToggle.id = 'cp-font-toggle';
+    fontToggle.title = 'Cambia font';
+    fontToggle.style.cssText = 'background:none;border:1px solid #2a2a2a;border-radius:3px;color:#606060;cursor:pointer;font-size:13px;padding:3px 7px;transition:all 0.12s;flex-shrink:0;';
+    fontToggle.textContent = 'Aa';
+    fontToggle.onclick = () => {
+      const fs = document.getElementById('cp-font-panel');
+      if(fs) fs.style.display = fs.style.display==='none' ? 'block' : 'none';
+    };
+    
+    const curFont = document.createElement('span');
+    curFont.style.cssText = 'font-size:10px;color:#404040;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    curFont.textContent = (f.fontFamily||'').replace(/['"]/g,'').split(',')[0];
+    
+    fontRow.appendChild(fontToggle); fontRow.appendChild(curFont);
+    contentEl.appendChild(fontRow);
+
+    // Font panel (hidden by default)
+    const fontPanel = document.createElement('div');
+    fontPanel.id = 'cp-font-panel';
+    fontPanel.style.cssText = 'display:none;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #2a2a2a;';
+    
+    const fonts = [
+      ["Arial Narrow, Arial, sans-serif","Stampatello"],
+      ["'Caveat', cursive","Penna Naturale"],
+      ["'Dancing Script', cursive","Scrittura Elegante"],
+      ["'Indie Flower', cursive","Handwriting"],
+      ["'Permanent Marker', cursive","Pennarello"],
+      ["'Sacramento', cursive","Firma Elegante"],
+      ["'Satisfy', cursive","Firma Fluida"],
+      ["Georgia, serif","Serif Classico"],
+      ["'Courier New', monospace","Macchina da scrivere"],
+    ];
+    
+    // Size row
+    const sizeRow = document.createElement('div');
+    sizeRow.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
+    sizeRow.innerHTML = `<span style="font-size:10px;color:#505050;flex-shrink:0;">Size</span>
+      <input type="number" value="${f.fontSize||22}" min="6" max="100"
+        style="width:54px;background:#141414;border:1px solid #2a2a2a;border-radius:3px;color:#c0c0c0;font-size:11px;padding:3px 5px;"
+        oninput="onCompFontSize('${f.id}',this.value)">
+      <span style="font-size:10px;color:#505050;flex-shrink:0;">Colore</span>
+      <input type="color" value="${f.color||'#1a1a1a'}"
+        style="width:28px;height:22px;border:1px solid #2a2a2a;border-radius:3px;background:#141414;cursor:pointer;padding:1px;"
+        onchange="onCompFontColor('${f.id}',this.value)">`;
+    fontPanel.appendChild(sizeRow);
+    
+    fonts.forEach(([val, name]) => {
+      const btn = document.createElement('button');
+      const isCur = (f.fontFamily||'')=== val;
+      btn.style.cssText = `display:block;width:100%;text-align:left;padding:4px 6px;margin-bottom:2px;border-radius:3px;border:1px solid ${isCur?'#4a7fa5':'transparent'};background:${isCur?'#1e2a38':'transparent'};color:${isCur?'#7aaac8':'#808080'};font-size:11px;font-family:${val};cursor:pointer;transition:all 0.1s;`;
+      btn.textContent = name;
+      btn.onclick = () => {
+        onCompFontFamily(f.id, val);
+        curFont.textContent = name;
+        fontPanel.querySelectorAll('button').forEach(b => {
+          b.style.borderColor='transparent';b.style.background='transparent';b.style.color='#808080';
+        });
+        btn.style.borderColor='#4a7fa5';btn.style.background='#1e2a38';btn.style.color='#7aaac8';
+      };
+      fontPanel.appendChild(btn);
+    });
+    contentEl.appendChild(fontPanel);
+  }
+
+  // Input field based on type
+  if(f.type === 'text') {
+    // Ensure sidebar input exists (may be missing if field was added after compiler form was built)
+    if(!document.getElementById('inp_' + f.id)) {
+      const panel = document.getElementById('compiler-fields');
+      if(panel) {
+        const row = document.createElement('div'); row.className='comp-field-row';
+        row.innerHTML=`<label>${escHtml(f.label)}</label><input type="text" id="inp_${f.id}" placeholder="..." oninput="onCompText('${f.id}',this.value)">`;
+        panel.appendChild(row);
+      }
+    }
+    const cur = document.getElementById('inp_' + f.id);
+    const input = document.createElement('input');
+    input.type='text'; input.placeholder='...';
+    input.value = cur ? cur.value : '';
+    input.oninput = () => {
+      onCompText(f.id, input.value);
+      const sb = document.getElementById('inp_'+f.id);
+      if(sb) sb.value = input.value;
+    };
+    contentEl.appendChild(input);
+    setTimeout(()=>input.focus(),50);
+  } else if(f.type === 'multiline') {
+    // Ensure sidebar textarea exists
+    if(!document.getElementById('inp_' + f.id)) {
+      const panel = document.getElementById('compiler-fields');
+      if(panel) {
+        const row = document.createElement('div'); row.className='comp-field-row';
+        row.innerHTML=`<label>${escHtml(f.label)}</label><textarea id="inp_${f.id}" rows="${Math.min(f.numLines||4,6)}" placeholder="Invio per andare a capo..." oninput="onCompMl('${f.id}',this.value)"></textarea>`;
+        panel.appendChild(row);
+      }
+    }
+    const cur = document.getElementById('inp_' + f.id);
+    const ta = document.createElement('textarea');
+    ta.rows=Math.min(f.numLines||4,5); ta.placeholder='Invio per andare a capo...';
+    ta.value = cur ? cur.value : '';
+    ta.oninput = () => {
+      onCompMl(f.id, ta.value);
+      const sb = document.getElementById('inp_'+f.id);
+      if(sb) sb.value = ta.value;
+    };
+    contentEl.appendChild(ta);
+    setTimeout(()=>ta.focus(),50);
+  } else if(f.type === 'checkbox') {
+    // Ensure sidebar checkbox exists
+    if(!document.getElementById('cbc_' + f.id)) {
+      const panel = document.getElementById('compiler-fields');
+      if(panel) {
+        const sideRow = document.createElement('div'); sideRow.className='comp-cb-row';
+        sideRow.innerHTML=`<input type="checkbox" id="cbc_${f.id}" onchange="onCompCb('${f.id}',this.checked)"><label for="cbc_${f.id}">${escHtml(f.label)}</label>`;
+        panel.appendChild(sideRow);
+      }
+    }
+    const popRow = document.createElement('div');
+    popRow.className='cp-cb-row';
+    const cur = document.getElementById('cbc_'+f.id);
+    const cb = document.createElement('input');
+    cb.type='checkbox'; cb.id='popup-cb-'+f.id;
+    cb.checked = cur ? cur.checked : false;
+    cb.onchange = () => {
+      onCompCb(f.id, cb.checked);
+      const sb = document.getElementById('cbc_'+f.id);
+      if(sb) sb.checked = cb.checked;
+    };
+    const lbl = document.createElement('label');
+    lbl.htmlFor='popup-cb-'+f.id; lbl.textContent=f.label;
+    popRow.appendChild(cb); popRow.appendChild(lbl);
+    contentEl.appendChild(popRow);
+  }
+
+  // Position popup next to field
+  const contW = parseInt(container.style.width)||1024;
+  const contH = parseInt(container.style.height)||1536;
+  let px = f.x + 10;
+  let py = f.y + (f.fontSize||22) + 4;
+  if(px + 240 > contW) px = Math.max(0, f.x - 250);
+  if(py + 250 > contH) py = Math.max(0, f.y - 260);
+  popup.style.left = px + 'px';
+  popup.style.top  = py + 'px';
+  popup.style.display = 'block';
+}
+
+function onCompFontSize(id, val) {
+  const f=(project.fields||[]).find(f=>f.id===id); if(!f) return;
+  f.fontSize = parseInt(val)||22;
+  const el=document.getElementById('ovc_'+id); if(el) el.style.fontSize=f.fontSize+'px';
+}
+function onCompFontColor(id, val) {
+  const f=(project.fields||[]).find(f=>f.id===id); if(!f) return;
+  f.color = val;
+  const el=document.getElementById('ovc_'+id); if(el) el.style.color=val;
+}
+function onCompFontFamily(id, val) {
+  const f=(project.fields||[]).find(f=>f.id===id); if(!f) return;
+  f.fontFamily = val;
+  const el=document.getElementById('ovc_'+id); if(el) el.style.fontFamily=val;
+}
+
+
+function closeClickPopup() {
+  document.getElementById('click-popup').style.display = 'none';
+}
+
+// Close popup on Escape
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeClickPopup();
+});
+
+// ── EXPORT COMPILER JSON ──
+function exportCompilerJson() {
+  // Build a snapshot with current values
+  const snapshot = JSON.parse(JSON.stringify(project));
+  // Embed current text values
+  (snapshot.fields||[]).forEach(f => {
+    if(f.type === 'text') {
+      const el = document.getElementById('inp_' + f.id);
+      if(el) f.compiledValue = el.value;
+    } else if(f.type === 'multiline') {
+      const el = document.getElementById('inp_' + f.id);
+      if(el) f.compiledValue = el.value;
+    } else if(f.type === 'checkbox') {
+      const el = document.getElementById('cbc_' + f.id);
+      if(el) f.compiledChecked = el.checked;
+    } else if(f.type === 'image') {
+      const ov = document.getElementById('ovc_img_' + f.id);
+      if(ov && ov.src) f.src = ov.src;
+    }
+  });
+  snapshot.compiledAt = new Date().toISOString();
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.download = ((project.name||'modulo').replace(/\s+/g,'_')) + '_compilato.json';
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  showToast('JSON compilazione esportato');
+}
+
+// ── GLOBAL FONT STATE ──
+let gFont = "'Caveat', cursive";
+let gSize = 22;
+let gColor = '#1a1a1a';
+function setGlobalFont(v) { gFont = v; }
+function setGlobalSize(v) { gSize = parseInt(v)||22; }
+function setGlobalColor(v) { gColor = v; }
+
+// ── UTILS ──
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+
+// Click outside = deselect
+document.getElementById('doc-container').addEventListener('click', e => {
+  if(e.target.id === 'doc-container' || e.target.id === 'doc-bg') {
+    selectedId = null;
+    document.querySelectorAll('.ov-field,.ov-cb,.ov-img').forEach(e => e.classList.remove('sel'));
+    document.querySelectorAll('.fcard').forEach(e => e.classList.remove('selected'));
+    document.getElementById('props-form').style.display = 'none';
+    document.getElementById('props-empty').style.display = 'block';
+  }
+});
+
+</script>
+</body>
+</html>
